@@ -1,22 +1,40 @@
-import { useState } from 'react'
+import type { SubmitEvent } from 'react'
 import { Icon } from '@/shared/components/Icon'
 import { InputCard } from '@/shared/components/InputCard'
+import { weatherOptions } from '../constants'
 import type { ProjectIntroductionFormData } from '../types'
 import { ProjectInfoCard } from './ProjectInfoCard'
 import { WeatherSection } from './WeatherSection'
 
-export function ProjectIntroductionForm() {
-  const [submitted, setSubmitted] = useState(false)
+interface ProjectIntroductionFormProps {
+  onNext: (data: ProjectIntroductionFormData) => void
+}
+
+export function ProjectIntroductionForm({ onNext }: ProjectIntroductionFormProps) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const formData = new FormData(event.currentTarget)
+    const location = formData.get('location')
+    const selectedWeather = formData.get('weather')
+    const weather = weatherOptions.find(({ value }) => value === selectedWeather)
+    const temperature = formData.get('temperature')
+    const windSpeed = formData.get('windSpeed')
+
+    if (typeof location !== 'string' || !weather || typeof temperature !== 'string' || typeof windSpeed !== 'string') {
+      return
+    }
+
+    onNext({
+      location,
+      weather: weather.value,
+      temperature: Number(temperature),
+      windSpeed: Number(windSpeed),
+    })
+  }
 
   return (
-    <form
-      className="project-form"
-      onChange={() => setSubmitted(false)}
-      onSubmit={(event) => {
-        event.preventDefault()
-        setSubmitted(true)
-      }}
-    >
+    <form className="project-form" onSubmit={handleSubmit}>
       <ProjectInfoCard label="نام پروژه" icon={<span className="project-icon" aria-hidden="true" />}>
         پروژه ساخت مجتمع اداری آفتاب
       </ProjectInfoCard>
@@ -32,7 +50,6 @@ export function ProjectIntroductionForm() {
       />
       <WeatherSection />
       <button className="next-button" type="submit">مرحله بعد</button>
-      {submitted && <p className="form-status" role="status">اطلاعات آماده است.</p>}
     </form>
   )
 }

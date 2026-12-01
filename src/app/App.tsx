@@ -1,5 +1,10 @@
-import { ProjectIntroductionPage } from '@/pages/ProjectIntroductionPage'
+import { BrowserRouter } from 'react-router-dom'
+import { AppRoutes } from './router'
 
 export function App() {
-  return <ProjectIntroductionPage />
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  )
 }

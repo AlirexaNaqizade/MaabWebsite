@@ -29,4 +29,4 @@ Use the `@/` alias for imports across layers and relative imports within a featu
 ## Validation
 
 - Run `npm.cmd run lint` and `npm.cmd run build` on Windows. The build runs TypeScript project checks and the Vite production build. Run `npm.cmd exec -- tsc -b` for a standalone type check.
-- Run the repository's test scripts when available. For changes to the project introduction screen, verify RTL layout, the responsive weather columns, the default weather, required inputs, the minimum wind speed, successful submission, and dismissal of the status after edits.
+- Run the repository's test scripts when available. For changes to the project introduction screen, verify RTL layout, the responsive weather columns, the default weather, and that required fields and the minimum wind speed block invalid submissions. Verify that valid submissions navigate to the activities page with the entered values.

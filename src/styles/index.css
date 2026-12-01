@@ -222,10 +222,119 @@ body {
   background: #056b4b;
 }
 
-.form-status {
-  margin: 0;
+.activities-page {
+  max-inline-size: 46rem;
+}
+
+.activities-location {
+  margin: -0.75rem 0 1.25rem;
   text-align: center;
+  color: #555862;
+  overflow-wrap: anywhere;
+}
+
+.activities-card {
+  overflow: hidden;
+  border: 1px solid #e6e6ea;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 3px 8px #24252a0d;
+}
+
+.activities-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: clamp(0.75rem, 3.4vw, 0.95rem);
+}
+
+.activities-table caption {
+  padding: 1rem;
   color: #056b4b;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: start;
+}
+
+.activities-table th,
+.activities-table td {
+  padding: 0.75rem clamp(0.3rem, 2vw, 1rem);
+  text-align: start;
+}
+
+.activities-table thead {
+  background: #087c58;
+  color: #fff;
+}
+
+.activities-table tbody tr + tr {
+  border-block-start: 1px solid #e6e6ea;
+}
+
+.activities-table tbody th {
+  color: #555862;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.activity-code,
+.activity-description {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 1lh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.activity-code {
+  text-align: right;
+}
+
+.activity-description {
+  field-sizing: content;
+  resize: none;
+}
+
+.activity-code:focus,
+.activity-description:focus {
+  outline: none;
+}
+
+.activity-code:focus-visible,
+.activity-description:focus-visible {
+  background: #edf8f3;
+}
+
+.activity-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.25em 0.55em;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  background: #f1f2f4;
+  color: #555862;
+}
+
+.activity-status::before {
+  content: "";
+  flex: none;
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.activity-status--active {
+  background: #edf8f3;
+  color: #056b4b;
+}
+
+.activity-status--stopped {
+  background: #fff4e8;
+  color: #8a4c10;
 }
 
 @media (max-width: 22rem) {
