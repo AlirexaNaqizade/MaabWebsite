@@ -1,6 +1,25 @@
+import { useState } from 'react'
 import { activityStatusLabels, exampleActivities } from '../constants'
 
+type ActivityStatus = keyof typeof activityStatusLabels
+
+const nextActivityStatus: Record<ActivityStatus, ActivityStatus> = {
+  planned: 'active',
+  active: 'stopped',
+  stopped: 'planned',
+}
+
 export function ActivitiesTable() {
+  const [activities, setActivities] = useState(exampleActivities)
+
+  function advanceStatus(code: string) {
+    setActivities((currentActivities) => currentActivities.map((activity) =>
+      activity.code === code
+        ? { ...activity, status: nextActivityStatus[activity.status] }
+        : activity,
+    ))
+  }
+
   return (
     <div className="activities-card">
       <table className="activities-table">
@@ -13,7 +32,7 @@ export function ActivitiesTable() {
           </tr>
         </thead>
         <tbody>
-          {exampleActivities.map(({ code, description, status }) => (
+          {activities.map(({ code, description, status }) => (
             <tr key={code}>
               <th scope="row">
                 <input
@@ -35,9 +54,23 @@ export function ActivitiesTable() {
                 />
               </td>
               <td>
-                <span className={`activity-status activity-status--${status}`}>
-                  {activityStatusLabels[status]}
-                </span>
+                <button
+                  type="button"
+                  className={`activity-status activity-status--${status}`}
+                  aria-label={`تغییر وضعیت فعالیت ${code}، ${activityStatusLabels[status]}`}
+                  onClick={() => advanceStatus(code)}
+                >
+                  {Object.entries(activityStatusLabels).map(([value, label]) => (
+                    <span
+                      key={value}
+                      className="activity-status-label"
+                      data-current={value === status}
+                      aria-hidden="true"
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </button>
               </td>
             </tr>
           ))}
