@@ -1,0 +1,240 @@
+:root {
+  font-family: system-ui, Tahoma, sans-serif;
+  color: #24252a;
+  background: #f7f7f9;
+}
+
+body {
+  margin: 0;
+}
+
+.project-page {
+  max-inline-size: 32rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem 2rem;
+}
+
+.project-page h1 {
+  margin: 0 0 1.25rem;
+  text-align: center;
+  font-size: clamp(1.4rem, 5vw, 1.85rem);
+}
+
+.project-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.project-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border: 1px solid #d6d6de;
+  border-radius: 0.9rem;
+  background: #efeff2;
+  line-height: 1.45;
+  font-size: 0.9rem;
+}
+
+.project-card dl {
+  margin: 0;
+}
+
+.project-card dt {
+  font-weight: 600;
+}
+
+.project-card dd {
+  margin: 0.2rem 0 0;
+  color: #555862;
+}
+
+.project-icon {
+  position: relative;
+  flex: none;
+  width: 1.1rem;
+  height: 1.35rem;
+  border: 2px solid currentColor;
+  border-radius: 0.35rem;
+  color: #656874;
+}
+
+.project-icon::before,
+.project-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1.5px solid currentColor;
+}
+
+.project-icon::before {
+  top: 0.17rem;
+  width: 0.26rem;
+  height: 0.26rem;
+  border-radius: 50%;
+}
+
+.project-icon::after {
+  bottom: 0.17rem;
+  width: 0.62rem;
+  height: 0.33rem;
+  border-radius: 0.5rem 0.5rem 0.1rem 0.1rem;
+}
+
+.time-divider {
+  margin-inline: 0.35rem;
+  color: #777983;
+}
+
+.form-icon {
+  flex: none;
+  inline-size: 1.45rem;
+  block-size: 1.45rem;
+}
+
+.project-card .form-icon {
+  color: #656874;
+}
+
+.input-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #07865e;
+  border-radius: 0.85rem;
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+.input-card:focus-within {
+  outline: 2px solid #07865e;
+  outline-offset: 2px;
+}
+
+.input-card > :first-child {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.input-card input {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin-block-start: 0.25rem;
+  border: 0;
+  padding: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.required {
+  color: #b42b3b;
+}
+
+.weather-card {
+  padding: 1rem;
+  border: 1px solid #e6e6ea;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 3px 8px #24252a0d;
+}
+
+.weather-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+}
+
+.weather-card h2 .form-icon,
+.weather-option:has(input:checked) .form-icon {
+  color: #07865e;
+}
+
+.weather-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.weather-columns fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.weather-columns fieldset + fieldset {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 1px solid #e6e6ea;
+}
+
+.weather-columns legend {
+  margin-block-end: 0.6rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.weather-option {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 2.65rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.weather-option input {
+  margin: 0;
+  margin-inline-start: auto;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  accent-color: #07865e;
+}
+
+.weather-columns .input-card + .input-card {
+  margin-block-start: 0.65rem;
+}
+
+.next-button {
+  min-block-size: 3rem;
+  margin-block-start: 0.5rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: #087c58;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.next-button:hover {
+  background: #056b4b;
+}
+
+.form-status {
+  margin: 0;
+  text-align: center;
+  color: #056b4b;
+}
+
+@media (max-width: 22rem) {
+  .weather-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-columns fieldset + fieldset {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}
