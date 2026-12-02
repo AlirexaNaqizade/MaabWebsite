@@ -259,13 +259,14 @@ body {
 }
 
 .workers-table-frame {
-  overflow: hidden;
+  overflow: auto;
   border: 1px solid #e6e6ea;
   border-radius: 0.6rem;
 }
 
 .workers-table {
   inline-size: 100%;
+  min-inline-size: 30rem;
   table-layout: fixed;
   border-collapse: collapse;
   font-size: clamp(0.75rem, 2.7vw, 0.95rem);
@@ -298,22 +299,46 @@ body {
   display: flex;
   align-items: center;
   gap: 0.3rem;
+}
+
+.worker-name input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   text-align: start;
-  overflow-wrap: anywhere;
 }
 
 .worker-name .form-icon {
+  flex-shrink: 0;
   inline-size: 1em;
   block-size: 1em;
+}
+
+.worker-time {
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0.25rem 0.15rem;
+  border: 1px solid #d6d6de;
+  border-radius: 0.35rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
 }
 
 .worker-status {
   display: inline-block;
   padding: 0.15rem clamp(0.25rem, 1.5vw, 0.8rem);
+  border: 0;
   border-radius: 0.45rem;
   background: #dff3e7;
   color: #15583d;
+  font: inherit;
   font-weight: 600;
+  cursor: pointer;
 }
 
 .worker-status--absent {

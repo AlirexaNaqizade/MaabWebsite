@@ -5,9 +5,27 @@ import type { WorkerGroup } from '../constants'
 
 const rowsPerPage = 6
 
+type ShiftTimes = { arrival: string; departure: string }
+
+function minutesSinceMidnight(time: string) {
+  const [hours, minutes] = time.split(':').map(Number)
+  return hours * 60 + minutes
+}
+
+function formatShiftTotal({ arrival, departure }: ShiftTimes) {
+  if (!arrival || !departure) return '0:00'
+
+  const minutesPerDay = 24 * 60
+  const elapsed = (minutesSinceMidnight(departure) - minutesSinceMidnight(arrival) + minutesPerDay) % minutesPerDay
+  return `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`
+}
+
 export function WorkersList() {
   const [group, setGroup] = useState<WorkerGroup>('direct')
   const [page, setPage] = useState(0)
+  const [attendance, setAttendance] = useState<Partial<Record<string, boolean>>>({})
+  const [editedNames, setEditedNames] = useState<Partial<Record<string, string>>>({})
+  const [editedTimes, setEditedTimes] = useState<Partial<Record<string, Partial<ShiftTimes>>>>({})
   const workers = workersByGroup[group]
   const pageCount = Math.ceil(workers.length / rowsPerPage)
   const firstRow = page * rowsPerPage
@@ -47,21 +65,62 @@ export function WorkersList() {
             </tr>
           </thead>
           <tbody>
-            {workers.slice(firstRow, firstRow + rowsPerPage).map(({ name, shift }) => (
-              <tr key={name}>
-                <th scope="row">
-                  <span className="worker-name"><Icon name="person" />{name}</span>
-                </th>
-                <td>
-                  <span className={shift ? 'worker-status' : 'worker-status worker-status--absent'}>
-                    {shift ? 'حاضر' : 'غایب'}
-                  </span>
-                </td>
-                <td dir="ltr">{shift?.arrival ?? '–'}</td>
-                <td dir="ltr">{shift?.departure ?? '–'}</td>
-                <td dir="ltr">{shift?.total ?? '0:00'}</td>
-              </tr>
-            ))}
+            {workers.slice(firstRow, firstRow + rowsPerPage).map(({ name: originalName, shift }) => {
+              const workerKey = `${group}:${originalName}`
+              const isPresent = attendance[workerKey] ?? Boolean(shift)
+              const timeEdits = editedTimes[workerKey]
+              const times = {
+                arrival: timeEdits?.arrival ?? shift?.arrival ?? '',
+                departure: timeEdits?.departure ?? shift?.departure ?? '',
+              }
+
+              return (
+                <tr key={workerKey}>
+                  <th scope="row">
+                    <span className="worker-name">
+                      <Icon name="person" />
+                      <input
+                        type="text"
+                        aria-label="نام کارکن"
+                        placeholder="نام را وارد کنید"
+                        value={editedNames[workerKey] ?? originalName}
+                        onChange={({ target: { value } }) => setEditedNames((current) => ({
+                          ...current,
+                          [workerKey]: value,
+                        }))}
+                      />
+                    </span>
+                  </th>
+                  <td>
+                    <button
+                      type="button"
+                      className={isPresent ? 'worker-status' : 'worker-status worker-status--absent'}
+                      onClick={() => setAttendance((current) => ({
+                        ...current,
+                        [workerKey]: !(current[workerKey] ?? Boolean(shift)),
+                      }))}
+                    >
+                      {isPresent ? 'حاضر' : 'غایب'}
+                    </button>
+                  </td>
+                  {(['arrival', 'departure'] as const).map((field) => (
+                    <td key={field} dir="ltr">
+                      <input
+                        type="time"
+                        className="worker-time"
+                        aria-label={field === 'arrival' ? 'ساعت ورود' : 'ساعت خروج'}
+                        value={times[field]}
+                        onChange={({ target: { value } }) => setEditedTimes((current) => ({
+                          ...current,
+                          [workerKey]: { ...current[workerKey], [field]: value },
+                        }))}
+                      />
+                    </td>
+                  ))}
+                  <td dir="ltr">{timeEdits ? formatShiftTotal(times) : shift?.total ?? '0:00'}</td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>
