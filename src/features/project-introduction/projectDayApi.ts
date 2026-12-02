@@ -85,3 +85,16 @@ export async function createProjectDay({ weather, temperature, windSpeed }: Proj
 
   return day
 }
+
+export async function updateDayWeather(id: string, weatherData: WeatherData): Promise<void> {
+  const saveError = 'ذخیره وضعیت آب‌وهوا انجام نشد. دوباره تلاش کنید.'
+  const response = await fetch(`/api/ProjectDays/${encodeURIComponent(id)}/weather`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(weatherData),
+  }).catch(() => {
+    throw new Error(saveError)
+  })
+
+  if (!response.ok) throw new Error(saveError)
+}

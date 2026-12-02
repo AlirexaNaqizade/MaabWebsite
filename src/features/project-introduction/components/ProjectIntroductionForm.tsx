@@ -3,7 +3,7 @@ import type { ChangeEvent, SubmitEvent } from 'react'
 import { Icon } from '@/shared/components/Icon'
 import { InputCard } from '@/shared/components/InputCard'
 import { defaultWeather, weatherOptions } from '../constants'
-import { getOrCreateTodayProjectDay, loadLastProjectDay } from '../lastProjectDayCache'
+import { loadLastProjectDay, saveTodayProjectDay } from '../lastProjectDayCache'
 import type { ProjectIntroductionDraft, ProjectIntroductionFormData } from '../types'
 import { ProjectInfoCard } from './ProjectInfoCard'
 import { WeatherSection } from './WeatherSection'
@@ -80,7 +80,7 @@ export function ProjectIntroductionForm({ draft, onDraftChange, onNext }: Projec
     setSubmitError('')
     onDraftChange(submittedDraft)
     try {
-      const projectDayId = await getOrCreateTodayProjectDay(data)
+      const projectDayId = await saveTodayProjectDay(data)
       onNext({ ...data, projectDayId })
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'ذخیره گزارش روزانه انجام نشد.')
