@@ -382,6 +382,40 @@ body {
   font-size: 0.85rem;
 }
 
+.daily-report {
+  margin-block-start: 1rem;
+}
+
+.daily-report h2 {
+  margin: 0;
+  color: #056b4b;
+  font-size: 1.15rem;
+}
+
+.daily-report label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.daily-report textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 0.75rem;
+  border: 1px solid #d6d6de;
+  border-radius: 0.65rem;
+  background: #f7f7f9;
+  color: inherit;
+  font: inherit;
+  line-height: 1.75;
+  resize: vertical;
+}
+
+.daily-report textarea:focus-visible {
+  outline: 2px solid #087c58;
+  outline-offset: 2px;
+}
+
 .activities-stage-navigation {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

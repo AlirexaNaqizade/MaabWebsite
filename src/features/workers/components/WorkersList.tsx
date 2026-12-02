@@ -37,7 +37,7 @@ export function WorkersList() {
     }
   }
 
-  return (
+  const workersList = (
     <section className="workers-card" aria-labelledby="workers-heading">
       <h1 id="workers-heading">
         <Icon name="people" />
@@ -138,5 +138,25 @@ export function WorkersList() {
         </span>
       </nav>
     </section>
+  )
+
+  return (
+    <>
+      {workersList}
+      <section className="workers-card daily-report" aria-labelledby="daily-report-heading">
+        <h2 id="daily-report-heading">
+          <label htmlFor="daily-report-description">
+            <Icon name="document" />
+            گزارش کلی روزانه
+          </label>
+        </h2>
+        <textarea
+          id="daily-report-description"
+          name="dailyReportDescription"
+          rows={5}
+          placeholder="یادداشت‌ها و گزارش کلی فعالیت روزانه را اینجا وارد کنید…"
+        />
+      </section>
+    </>
   )
 }
