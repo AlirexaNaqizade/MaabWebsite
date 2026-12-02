@@ -314,12 +314,14 @@ body {
 }
 
 .activity-progress {
+  --activity-progress-ring-width: clamp(0.45rem, 1.7vw, 0.8rem);
+  position: relative;
   display: grid;
   box-sizing: border-box;
   inline-size: min(100%, 14rem);
   aspect-ratio: 1;
   margin: auto;
-  padding: clamp(0.45rem, 1.7vw, 0.8rem);
+  padding: var(--activity-progress-ring-width);
   border-radius: 50%;
 }
 
@@ -338,34 +340,46 @@ body {
 }
 
 .activity-progress-value {
-  display: flex;
-  align-items: baseline;
   color: #087c58;
   font-size: clamp(1.25rem, 5vw, 2.5rem);
   font-weight: 700;
   line-height: 1.2;
 }
 
-.activity-progress-value input {
-  appearance: textfield;
-  inline-size: 3ch;
-  padding: 0;
-  border: 0;
-  border-radius: 0.2rem;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: end;
+.activity-progress-orbit {
+  position: absolute;
+  inset: calc(var(--activity-progress-ring-width) / 2);
+  direction: ltr;
+  pointer-events: none;
 }
 
-.activity-progress-value input::-webkit-inner-spin-button,
-.activity-progress-value input::-webkit-outer-spin-button {
-  appearance: none;
-  margin: 0;
+.activity-progress-handle {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
 }
 
-.activity-progress-value input:invalid {
-  color: #a22626;
+.activity-progress-handle::before {
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+  border: 2px solid #087c58;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #24252a33;
+  content: '';
+}
+
+.activity-progress-handle:active {
+  cursor: grabbing;
 }
 
 .activities-checklist {
