@@ -10,7 +10,7 @@ interface ProjectIntroductionPageProps {
 export function ProjectIntroductionPage({ draft, onDraftChange }: ProjectIntroductionPageProps) {
   const navigate = useNavigate()
 
-  function handleNext(data: ProjectIntroductionFormData) {
+  function handleNext(data: ProjectIntroductionFormData & { projectDayId: string }) {
     void navigate('/activities', { state: data })
   }
 
