@@ -275,21 +275,124 @@ body {
   direction: ltr;
 }
 
+.activities-progress-card {
+  margin-block-start: 1rem;
+  padding: clamp(0.75rem, 3vw, 1.75rem);
+}
+
+.activities-progress-card > h2 {
+  margin: 0 0 1.25rem;
+  color: #056b4b;
+  font-size: clamp(1.4rem, 5vw, 1.85rem);
+  text-align: start;
+}
+
+.activities-progress-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.activities-progress-panel section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.activities-progress-panel section:first-child {
+  padding-inline-end: clamp(0.5rem, 3vw, 1.5rem);
+  border-inline-end: 1px solid #e6e6ea;
+}
+
+.activities-progress-panel section:last-child {
+  padding-inline-start: clamp(0.5rem, 3vw, 1.5rem);
+}
+
+.activities-progress-panel h3 {
+  margin: 0;
+  font-size: clamp(0.8rem, 3.5vw, 1.1rem);
+  text-align: center;
+}
+
+.activity-progress {
+  display: grid;
+  box-sizing: border-box;
+  inline-size: min(100%, 14rem);
+  aspect-ratio: 1;
+  margin: auto;
+  padding: clamp(0.45rem, 1.7vw, 0.8rem);
+  border-radius: 50%;
+}
+
+.activity-progress-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-inline-size: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #555862;
+  font-size: clamp(0.62rem, 2.5vw, 0.85rem);
+  text-align: center;
+}
+
+.activity-progress-value {
+  display: flex;
+  align-items: baseline;
+  color: #087c58;
+  font-size: clamp(1.25rem, 5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.activity-progress-value input {
+  appearance: textfield;
+  inline-size: 3ch;
+  padding: 0;
+  border: 0;
+  border-radius: 0.2rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: end;
+}
+
+.activity-progress-value input::-webkit-inner-spin-button,
+.activity-progress-value input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.activity-progress-value input:invalid {
+  color: #a22626;
+}
+
 .activities-checklist {
   display: grid;
-  justify-items: end;
   gap: 0.5rem;
-  margin-block: 1rem 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .activities-checklist label {
   display: flex;
-  flex-direction: row-reverse;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem;
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  padding: 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  background: #f7f7f9;
+  font-size: clamp(0.72rem, 3vw, 0.95rem);
   cursor: pointer;
+}
+
+.activities-checklist label:has(input:checked) {
+  border-color: #087c58;
+  background: #edf8f3;
 }
 
 .activities-checklist input {

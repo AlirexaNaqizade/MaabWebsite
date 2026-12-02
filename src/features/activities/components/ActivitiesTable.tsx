@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { activityStatusLabels, exampleActivities } from '../constants'
+import { ActivityProgressPanel } from './ActivityProgressPanel'
 
 type ActivityStatus = keyof typeof activityStatusLabels
 
@@ -14,7 +15,6 @@ const rowsPerPage = exampleActivities.length
 export function ActivitiesTable() {
   const [activities, setActivities] = useState(exampleActivities)
   const [page, setPage] = useState(0)
-  const [selectedRow, setSelectedRow] = useState<number | null>(null)
   const firstRow = page * rowsPerPage
   const pageActivities = activities.slice(firstRow, firstRow + rowsPerPage)
   const canAdvance = pageActivities.every(
@@ -111,24 +111,7 @@ export function ActivitiesTable() {
           <span aria-hidden="true">‹</span>
         </button>
       </nav>
-      <ul className="activities-checklist" aria-label="انتخاب فعالیت‌ها">
-        {pageActivities.map(({ description }, offset) => {
-          const row = firstRow + offset
-
-          return (
-            <li key={row}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={selectedRow === row}
-                  onChange={({ target: { checked } }) => setSelectedRow(checked ? row : null)}
-                />
-                <span dir="auto">{description.trim() || `ردیف ${(row + 1).toLocaleString('fa-IR')}`}</span>
-              </label>
-            </li>
-          )
-        })}
-      </ul>
+      <ActivityProgressPanel rows={pageActivities} firstRow={firstRow} />
     </>
   )
 }
