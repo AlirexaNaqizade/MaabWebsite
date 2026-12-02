@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { activityStatusLabels, exampleActivities } from '../constants'
+import type { ActivitiesDraft } from '../useActivitiesDraft'
 import { ActivityProgressPanel } from './ActivityProgressPanel'
 
 type ActivityStatus = keyof typeof activityStatusLabels
@@ -12,9 +12,8 @@ const nextActivityStatus: Record<ActivityStatus, ActivityStatus> = {
 
 const rowsPerPage = exampleActivities.length
 
-export function ActivitiesTable() {
-  const [activities, setActivities] = useState(exampleActivities)
-  const [page, setPage] = useState(0)
+export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
+  const { activities, setActivities, page, setPage, selectedRow, setSelectedRow, progressByRow, updateProgress } = draft
   const firstRow = page * rowsPerPage
   const pageActivities = activities.slice(firstRow, firstRow + rowsPerPage)
   const canAdvance = pageActivities.every(
@@ -111,7 +110,14 @@ export function ActivitiesTable() {
           <span aria-hidden="true">‹</span>
         </button>
       </nav>
-      <ActivityProgressPanel rows={pageActivities} firstRow={firstRow} />
+      <ActivityProgressPanel
+        rows={pageActivities}
+        firstRow={firstRow}
+        selectedRow={selectedRow}
+        onSelectionChange={setSelectedRow}
+        progressByRow={progressByRow}
+        onProgressChange={updateProgress}
+      />
     </>
   )
 }

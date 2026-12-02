@@ -1,14 +1,17 @@
-import { useState } from 'react'
 import { ActivityProgress } from './ActivityProgress'
 
 interface ActivityProgressPanelProps {
   rows: readonly { description: string }[]
   firstRow: number
+  selectedRow: number | null
+  onSelectionChange: (row: number | null) => void
+  progressByRow: Readonly<Record<number, number>>
+  onProgressChange: (row: number, progress: number) => void
 }
 
-export function ActivityProgressPanel({ rows, firstRow }: ActivityProgressPanelProps) {
-  const [selectedRow, setSelectedRow] = useState<number | null>(null)
-  const [progressByRow, setProgressByRow] = useState<Record<number, number>>({})
+export function ActivityProgressPanel({
+  rows, firstRow, selectedRow, onSelectionChange, progressByRow, onProgressChange,
+}: ActivityProgressPanelProps) {
   const visibleSelection = selectedRow !== null && selectedRow >= firstRow && selectedRow < firstRow + rows.length
     ? selectedRow
     : null
@@ -24,7 +27,7 @@ export function ActivityProgressPanel({ rows, firstRow }: ActivityProgressPanelP
             progress={visibleSelection === null ? undefined : progressByRow[visibleSelection] ?? 0}
             onProgressChange={(progress) => {
               if (visibleSelection !== null) {
-                setProgressByRow((current) => ({ ...current, [visibleSelection]: progress }))
+                onProgressChange(visibleSelection, progress)
               }
             }}
           />
@@ -41,7 +44,7 @@ export function ActivityProgressPanel({ rows, firstRow }: ActivityProgressPanelP
                     <input
                       type="checkbox"
                       checked={selectedRow === row}
-                      onChange={({ target: { checked } }) => setSelectedRow(checked ? row : null)}
+                      onChange={({ target: { checked } }) => onSelectionChange(checked ? row : null)}
                     />
                     <span dir="auto">{description.trim() || `ردیف ${(row + 1).toLocaleString('fa-IR')}`}</span>
                   </label>

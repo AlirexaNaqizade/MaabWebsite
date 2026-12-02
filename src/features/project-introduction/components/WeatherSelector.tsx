@@ -1,8 +1,8 @@
 import { Icon } from '@/shared/components/Icon'
-import { defaultWeather, weatherOptions } from '../constants'
+import { weatherOptions } from '../constants'
 import type { ProjectIntroductionFormData } from '../types'
 
-export function WeatherSelector() {
+export function WeatherSelector({ weather }: { weather: string }) {
   return (
     <fieldset>
       <legend>وضعیت هوا</legend>
@@ -14,7 +14,7 @@ export function WeatherSelector() {
             type="radio"
             name={'weather' satisfies keyof ProjectIntroductionFormData}
             value={value}
-            defaultChecked={value === defaultWeather}
+            defaultChecked={value === weather}
           />
         </label>
       ))}

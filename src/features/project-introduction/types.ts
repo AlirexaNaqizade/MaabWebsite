@@ -6,3 +6,5 @@ export interface ProjectIntroductionFormData {
   temperature: number
   windSpeed: number
 }
+
+export type ProjectIntroductionDraft = Record<keyof ProjectIntroductionFormData, string>
