@@ -1,16 +1,35 @@
+import { weatherOptions } from './constants'
 import type { ProjectIntroductionFormData } from './types'
+
+type WeatherData = Pick<ProjectIntroductionFormData, 'weather' | 'temperature' | 'windSpeed'>
 
 interface CreateProjectDayRequest {
   projectId: string
-  weathersData: Pick<ProjectIntroductionFormData, 'weather' | 'temperature' | 'windSpeed'>
+  weathersData: WeatherData
 }
 
 interface ProjectDay {
   id: string
   date: string
+  weathersData?: WeatherData | null
 }
 
-function isProjectDay(value: unknown): value is ProjectDay {
+function isWeatherData(value: unknown): value is WeatherData {
+  return !!value && typeof value === 'object'
+    && 'weather' in value && weatherOptions.some(({ value: option }) => option === value.weather)
+    && 'temperature' in value && Number.isFinite(value.temperature)
+    && 'windSpeed' in value && typeof value.windSpeed === 'number'
+    && Number.isFinite(value.windSpeed) && value.windSpeed >= 0
+}
+
+function readProjectDay(value: unknown): ProjectDay | undefined {
+  if (!isProjectDay(value)) return
+
+  const weather = 'weathersData' in value ? value.weathersData : undefined
+  return { id: value.id, date: value.date, weathersData: isWeatherData(weather) ? weather : null }
+}
+
+function isProjectDay(value: unknown): value is Pick<ProjectDay, 'id' | 'date'> {
   return !!value && typeof value === 'object'
     && 'id' in value && typeof value.id === 'string' && value.id.length > 0
     && 'date' in value && typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value.date)
@@ -37,7 +56,9 @@ export async function getLastProjectDay(): Promise<ProjectDay | null> {
   const result: unknown = await response.json().catch(() => {
     throw new Error(loadError)
   })
-  if (result === null || isProjectDay(result)) return result
+  if (result === null) return null
+  const day = readProjectDay(result)
+  if (day) return day
   throw new Error(loadError)
 }
 
@@ -57,10 +78,10 @@ export async function createProjectDay({ weather, temperature, windSpeed }: Proj
 
   if (!response.ok) throw new Error(saveError)
 
-  const result: unknown = await response.json().catch(() => null)
-  if (!isProjectDay(result)) {
+  const day = readProjectDay(await response.json().catch(() => null))
+  if (!day) {
     throw new Error(saveError)
   }
 
-  return result
+  return day
 }

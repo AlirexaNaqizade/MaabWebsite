@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
-import type { FormEvent, SubmitEvent } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import type { ChangeEvent, SubmitEvent } from 'react'
 import { Icon } from '@/shared/components/Icon'
 import { InputCard } from '@/shared/components/InputCard'
-import { weatherOptions } from '../constants'
-import { getOrCreateTodayProjectDay } from '../lastProjectDayCache'
+import { defaultWeather, weatherOptions } from '../constants'
+import { getOrCreateTodayProjectDay, loadLastProjectDay } from '../lastProjectDayCache'
 import type { ProjectIntroductionDraft, ProjectIntroductionFormData } from '../types'
 import { ProjectInfoCard } from './ProjectInfoCard'
 import { WeatherSection } from './WeatherSection'
@@ -26,11 +26,37 @@ function readDraft(form: HTMLFormElement): ProjectIntroductionDraft {
 
 export function ProjectIntroductionForm({ draft, onDraftChange, onNext }: ProjectIntroductionFormProps) {
   const submitting = useRef(false)
+  const weatherEdited = useRef(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
-  function handleChange(event: FormEvent<HTMLFormElement>) {
-    onDraftChange(readDraft(event.currentTarget))
+  const prefillWeather = useEffectEvent(
+    (weatherData: Pick<ProjectIntroductionFormData, 'weather' | 'temperature' | 'windSpeed'>) => {
+      if (weatherEdited.current || draft.weather !== defaultWeather || draft.temperature || draft.windSpeed) return
+
+      onDraftChange({
+        ...draft,
+        weather: weatherData.weather,
+        temperature: String(weatherData.temperature),
+        windSpeed: String(weatherData.windSpeed),
+      })
+    },
+  )
+
+  useEffect(() => {
+    let active = true
+    // Submission can retry a failed lookup.
+    void loadLastProjectDay().then((day) => {
+      if (active && day?.weathersData) prefillWeather(day.weathersData)
+    }, () => {})
+
+    return () => { active = false }
+  }, [])
+
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const { form, name } = event.currentTarget
+    if (name !== 'location') weatherEdited.current = true
+    if (form) onDraftChange(readDraft(form))
   }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -65,7 +91,7 @@ export function ProjectIntroductionForm({ draft, onDraftChange, onNext }: Projec
   }
 
   return (
-    <form className="project-form" onChange={handleChange} onSubmit={handleSubmit}>
+    <form className="project-form" onSubmit={handleSubmit}>
       <ProjectInfoCard label="نام پروژه" icon={<span className="project-icon" aria-hidden="true" />}>
         پروژه ساخت مجتمع اداری آفتاب
       </ProjectInfoCard>
@@ -77,10 +103,11 @@ export function ProjectIntroductionForm({ draft, onDraftChange, onNext }: Projec
         name={'location' satisfies keyof ProjectIntroductionFormData}
         placeholder="موقعیت پروژه را وارد کنید"
         defaultValue={draft.location}
+        onChange={handleChange}
         required
         decoration={<Icon name="location" />}
       />
-      <WeatherSection draft={draft} />
+      <WeatherSection draft={draft} onChange={handleChange} />
       {submitError && <p role="alert">{submitError}</p>}
       <button className="next-button" type="submit" disabled={isSubmitting}>
         {isSubmitting ? 'در حال ذخیره…' : 'مرحله بعد'}
