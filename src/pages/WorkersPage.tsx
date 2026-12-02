@@ -1,0 +1,22 @@
+import { Link, useLocation } from 'react-router-dom'
+import { WorkersList } from '@/features/workers'
+
+export function WorkersPage() {
+  const { state } = useLocation()
+
+  return (
+    <main className="project-page workers-page">
+      <WorkersList />
+      <nav className="activities-stage-navigation" aria-label="مراحل گزارش پروژه">
+        <Link className="activities-stage-link" to="/activities" state={state}>
+          <span className="activities-stage-chevron" aria-hidden="true" />
+          مرحله قبل
+        </Link>
+        <Link className="activities-stage-link activities-stage-link--next" to="/project-review" state={state}>
+          <span className="activities-stage-chevron" aria-hidden="true" />
+          مرحله بعد
+        </Link>
+      </nav>
+    </main>
+  )
+}

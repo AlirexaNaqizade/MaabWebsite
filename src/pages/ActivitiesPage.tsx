@@ -16,7 +16,7 @@ export function ActivitiesPage({ draft }: { draft: ActivitiesDraft }) {
           <span className="activities-stage-chevron" aria-hidden="true" />
           مرحله قبل
         </Link>
-        <Link className="activities-stage-link activities-stage-link--next" to="/project-review" state={state}>
+        <Link className="activities-stage-link activities-stage-link--next" to="/workers" state={state}>
           <span className="activities-stage-chevron" aria-hidden="true" />
           مرحله بعد
         </Link>

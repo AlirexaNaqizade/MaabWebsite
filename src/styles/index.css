@@ -222,8 +222,139 @@ body {
   background: #056b4b;
 }
 
-.activities-page {
+.activities-page,
+.workers-page {
   max-inline-size: 46rem;
+}
+
+.workers-card {
+  display: grid;
+  gap: clamp(0.75rem, 3vw, 1.25rem);
+  padding: clamp(0.6rem, 2.5vw, 1.25rem);
+  border: 1px solid #e6e6ea;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 3px 8px #24252a0d;
+}
+
+.workers-card h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: #056b4b;
+  font-size: 1.15rem;
+}
+
+.workers-group-select {
+  justify-self: start;
+  inline-size: min(100%, 19rem);
+  min-block-size: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid #d6d6de;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.workers-table-frame {
+  overflow: hidden;
+  border: 1px solid #e6e6ea;
+  border-radius: 0.6rem;
+}
+
+.workers-table {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: clamp(0.75rem, 2.7vw, 0.95rem);
+}
+
+.workers-table thead {
+  background: #087c58;
+  color: #fff;
+}
+
+.workers-table thead th:first-child {
+  inline-size: 27%;
+}
+
+.workers-table th,
+.workers-table td {
+  padding: 0.75rem clamp(0.2rem, 1vw, 0.65rem);
+  text-align: center;
+}
+
+.workers-table tr > * + * {
+  border-inline-start: 1px solid #e6e6ea;
+}
+
+.workers-table tbody tr {
+  border-block-start: 1px solid #e6e6ea;
+}
+
+.worker-name {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.worker-name .form-icon {
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+.worker-status {
+  display: inline-block;
+  padding: 0.15rem clamp(0.25rem, 1.5vw, 0.8rem);
+  border-radius: 0.45rem;
+  background: #dff3e7;
+  color: #15583d;
+  font-weight: 600;
+}
+
+.worker-status--absent {
+  background: #fbe2e2;
+  color: #a12633;
+}
+
+.workers-pagination {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(max-content, 1fr)) 1fr;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.workers-pagination-buttons {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.workers-pagination button {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.6rem;
+  background: #087c58;
+  color: #fff;
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.workers-pagination button:disabled {
+  background: #e6e6ea;
+  color: #555862;
+  cursor: default;
+}
+
+.workers-page-number {
+  justify-self: center;
+  font-size: 0.85rem;
 }
 
 .activities-stage-navigation {
@@ -466,8 +597,17 @@ body {
 
 .activities-table {
   inline-size: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: clamp(0.75rem, 3.4vw, 0.95rem);
+}
+
+.activities-table thead th:first-child {
+  inline-size: 24%;
+}
+
+.activities-table thead th:last-child {
+  inline-size: 32%;
 }
 
 .activities-table caption {
@@ -516,7 +656,7 @@ body {
 }
 
 .activity-description {
-  field-sizing: content;
+  overflow: auto;
   resize: none;
 }
 
