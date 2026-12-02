@@ -226,6 +226,51 @@ body {
   max-inline-size: 46rem;
 }
 
+.activities-stage-navigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 3vw, 1rem);
+  margin-block-start: 1rem;
+}
+
+.activities-stage-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-block-size: 3rem;
+  padding-inline: 0.5rem;
+  border: 1px solid #92959d;
+  border-radius: 0.8rem;
+  background: #fff;
+  color: #24252a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.activities-stage-link:hover {
+  background: #f0f1f3;
+}
+
+.activities-stage-link--next {
+  border-color: #087c58;
+  background: #087c58;
+  color: #fff;
+}
+
+.activities-stage-link--next:hover {
+  background: #056b4b;
+}
+
+.activities-stage-chevron {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-block-end: 2px solid currentColor;
+  border-inline-start: 2px solid currentColor;
+  transform: rotate(45deg);
+  direction: ltr;
+}
+
 .activities-location {
   margin: -0.75rem 0 1.25rem;
   text-align: center;

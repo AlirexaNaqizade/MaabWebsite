@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ActivitiesTable } from '@/features/activities'
 
 export function ActivitiesPage() {
@@ -10,6 +10,16 @@ export function ActivitiesPage() {
       <h1>فعالیت ها</h1>
       {typeof location === 'string' && <p className="activities-location">{location}</p>}
       <ActivitiesTable />
+      <nav className="activities-stage-navigation" aria-label="مراحل گزارش پروژه">
+        <Link className="activities-stage-link" to="/">
+          <span className="activities-stage-chevron" aria-hidden="true" />
+          مرحله قبل
+        </Link>
+        <Link className="activities-stage-link activities-stage-link--next" to="/project-review" state={state}>
+          <span className="activities-stage-chevron" aria-hidden="true" />
+          مرحله بعد
+        </Link>
+      </nav>
     </main>
   )
 }
