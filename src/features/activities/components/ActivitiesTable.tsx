@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react'
 import { activityStatusLabels, initialActivities } from '../constants'
+import type { Activity } from '../constants'
+import { getProjectTasks } from '../projectTasksApi'
 import type { ActivitiesDraft } from '../useActivitiesDraft'
 import { ActivityProgressPanel } from './ActivityProgressPanel'
 
@@ -7,33 +10,66 @@ type ActivityStatus = keyof typeof activityStatusLabels
 const nextActivityStatus: Record<ActivityStatus, ActivityStatus> = {
   planned: 'active',
   active: 'stopped',
-  stopped: 'planned',
+  stopped: 'done',
+  done: 'planned',
 }
 
 const rowsPerPage = initialActivities.length
 
 export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
   const { activities, setActivities, page, setPage, selectedRow, setSelectedRow, progressByRow, updateProgress } = draft
+  const [loadFailed, setLoadFailed] = useState(false)
+  const needsTasks = activities === null
+
+  useEffect(() => {
+    if (!needsTasks || loadFailed) return
+
+    const controller = new AbortController()
+    getProjectTasks(controller.signal).then((tasks) => {
+      if (!controller.signal.aborted) {
+        setActivities(tasks.length > 0 ? tasks : initialActivities)
+      }
+    }).catch(() => {
+      if (!controller.signal.aborted) setLoadFailed(true)
+    })
+
+    return () => controller.abort()
+  }, [needsTasks, loadFailed, setActivities])
+
+  if (activities === null) {
+    return (
+      <div className="activities-card">
+        {loadFailed ? (
+          <>
+            <p role="alert">دریافت فعالیت‌های پروژه انجام نشد.</p>
+            <button type="button" onClick={() => setLoadFailed(false)}>تلاش دوباره</button>
+          </>
+        ) : <p role="status">در حال دریافت فعالیت‌های پروژه…</p>}
+      </div>
+    )
+  }
+
   const firstRow = page * rowsPerPage
   const pageActivities = activities.slice(firstRow, firstRow + rowsPerPage)
-  const canAdvance = pageActivities.every(
+  const hasNextPage = firstRow + rowsPerPage < activities.length
+  const canAdvance = hasNextPage || (pageActivities.length === rowsPerPage && pageActivities.every(
     ({ code, description }) => code.trim() !== '' && description.trim() !== '',
-  )
+  ))
 
   function goToNextPage() {
-    if (firstRow + rowsPerPage === activities.length) {
+    if (!hasNextPage) {
       const newRows = Array.from({ length: rowsPerPage }, () => ({
         code: '', description: '', status: 'planned' as const,
       }))
-      setActivities([...activities, ...newRows])
+      setActivities((current) => current && [...current, ...newRows])
     }
     setPage(page + 1)
   }
 
-  function updateActivity(row: number, update: (activity: typeof activities[number]) => typeof activities[number]) {
-    setActivities((currentActivities) => currentActivities.map((activity, index) =>
+  function updateActivity(row: number, update: (activity: Activity) => Activity) {
+    setActivities((currentActivities) => currentActivities?.map((activity, index) =>
       index === row ? update(activity) : activity,
-    ))
+    ) ?? null)
   }
 
   return (

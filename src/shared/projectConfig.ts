@@ -1,0 +1,1 @@
+export const projectId = import.meta.env.VITE_PROJECT_ID?.trim() || 'asfjkasdjksajdkasd'

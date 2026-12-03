@@ -1,3 +1,4 @@
+import { projectId } from '@/shared/projectConfig'
 import { weatherOptions } from './constants'
 import type { ProjectIntroductionFormData } from './types'
 
@@ -35,16 +36,8 @@ function isProjectDay(value: unknown): value is Pick<ProjectDay, 'id' | 'date'> 
     && 'date' in value && typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value.date)
 }
 
-function getProjectId(): string {
-  const projectId = "asfjkasdjksajdkasd"
-  if (!projectId) {
-    throw new Error('شناسه پروژه تنظیم نشده است.')
-  }
-  return projectId
-}
-
 export async function getLastProjectDay(): Promise<ProjectDay | null> {
-  const query = new URLSearchParams({ projectId: getProjectId() })
+  const query = new URLSearchParams({ projectId })
   const loadError = 'دریافت آخرین گزارش روزانه انجام نشد. دوباره تلاش کنید.'
   const response = await fetch(`/api/ProjectDays/GetLastProjectDay?${query}`).catch(() => {
     throw new Error(loadError)
@@ -64,7 +57,7 @@ export async function getLastProjectDay(): Promise<ProjectDay | null> {
 
 export async function createProjectDay({ weather, temperature, windSpeed }: ProjectIntroductionFormData): Promise<ProjectDay> {
   const body: CreateProjectDayRequest = {
-    projectId: getProjectId(),
+    projectId,
     weathersData: { weather, temperature, windSpeed },
   }
   const saveError = 'ذخیره گزارش روزانه انجام نشد. دوباره تلاش کنید.'

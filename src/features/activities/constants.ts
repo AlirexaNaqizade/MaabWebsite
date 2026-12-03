@@ -2,12 +2,14 @@ export const activityStatusLabels = {
   active: 'در حال اجرا',
   planned: 'برنامه‌ریزی شده',
   stopped: 'متوقف',
+  done: 'تکمیل شده',
 }
 
-interface Activity {
+export interface Activity {
   code: string
   description: string
   status: keyof typeof activityStatusLabels
+  progress?: number
 }
 
 export const initialActivities: readonly Activity[] = [

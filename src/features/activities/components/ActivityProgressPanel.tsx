@@ -1,7 +1,7 @@
 import { ActivityProgress } from './ActivityProgress'
 
 interface ActivityProgressPanelProps {
-  rows: readonly { description: string }[]
+  rows: readonly { description: string; progress?: number }[]
   firstRow: number
   selectedRow: number | null
   onSelectionChange: (row: number | null) => void
@@ -24,7 +24,9 @@ export function ActivityProgressPanel({
           <h3 id="activity-progress-heading">درصد پیشرفت فعالیت</h3>
           <ActivityProgress
             key={visibleSelection}
-            progress={visibleSelection === null ? undefined : progressByRow[visibleSelection] ?? 0}
+            progress={visibleSelection === null
+              ? undefined
+              : progressByRow[visibleSelection] ?? rows[visibleSelection - firstRow]?.progress ?? 0}
             onProgressChange={(progress) => {
               if (visibleSelection !== null) {
                 onProgressChange(visibleSelection, progress)
