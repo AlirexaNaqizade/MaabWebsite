@@ -23,14 +23,14 @@ function isProjectTask(value: unknown): value is ProjectTask {
     && 'progress' in value && typeof value.progress === 'number' && Number.isFinite(value.progress)
 }
 
-export async function getProjectTasks(signal: AbortSignal): Promise<Activity[]> {
+export async function getProjectIncompleteTasks(signal: AbortSignal): Promise<Activity[]> {
   const query = new URLSearchParams({ projectId })
-  const response = await fetch(`/api/Task/GetProjectTasks?${query}`, { signal })
-  if (!response.ok) throw new Error(`GetProjectTasks returned ${response.status}`)
+  const response = await fetch(`/api/Task/GetProjectIncompleteTasks?${query}`, { signal })
+  if (!response.ok) throw new Error(`GetProjectIncompleteTasks returned ${response.status}`)
 
   const tasks: unknown = await response.json()
   if (!Array.isArray(tasks) || !tasks.every(isProjectTask)) {
-    throw new Error('Invalid GetProjectTasks response')
+    throw new Error('Invalid GetProjectIncompleteTasks response')
   }
 
   return tasks.map(({ code, description, title, status, progress }) => ({

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { activityStatusLabels, initialActivities } from '../constants'
 import type { Activity } from '../constants'
-import { getProjectTasks } from '../projectTasksApi'
+import { getProjectIncompleteTasks } from '../projectTasksApi'
 import type { ActivitiesDraft } from '../useActivitiesDraft'
 import { ActivityProgressPanel } from './ActivityProgressPanel'
 
@@ -25,7 +25,7 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
     if (!needsTasks || loadFailed) return
 
     const controller = new AbortController()
-    getProjectTasks(controller.signal).then((tasks) => {
+    getProjectIncompleteTasks(controller.signal).then((tasks) => {
       if (!controller.signal.aborted) {
         setActivities(tasks.length > 0 ? tasks : initialActivities)
       }
