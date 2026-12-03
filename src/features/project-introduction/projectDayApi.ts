@@ -9,10 +9,78 @@ interface CreateProjectDayRequest {
   weathersData: WeatherData
 }
 
+interface ImageRef {
+  url: string
+  caption: string | null
+}
+
+interface DayTaskItem {
+  id: string | null
+  description: string
+  images: ImageRef[]
+  progress: number
+  status: number
+}
+
+interface DayWorker {
+  id: string
+  name: string
+  enterDates: string[]
+  exitDates: string[]
+}
+
+interface Machine {
+  id: string | null
+  name: string
+  operators: string[]
+  workDurationInSecond: number
+  images: (ImageRef | null)[]
+}
+
+interface Equipment {
+  id: string | null
+  projectIds: string[]
+  name: string
+  operators: string[]
+  images: ImageRef[] | null
+}
+
+interface Material {
+  id: string | null
+  type: string
+  location: string
+  images: ImageRef[]
+}
+
+interface EventRecord {
+  id: string | null
+  type: string
+  time: string
+  status: string
+  importanceLevel: number
+  description: string
+}
+
+interface RequestRecord {
+  id: string | null
+  type: string
+  description: string
+}
+
 interface ProjectDay {
   id: string
+  projectId: string
   date: string
-  weathersData?: WeatherData | null
+  weathersData: WeatherData | null
+  tasks: DayTaskItem[]
+  workers: DayWorker[]
+  machines: Machine[]
+  equipments: Equipment[]
+  materials: Material[]
+  events: EventRecord[]
+  requests: RequestRecord[]
+  createdAtUtc: string
+  updatedAtUtc: string
 }
 
 function isWeatherData(value: unknown): value is WeatherData {
@@ -27,13 +95,23 @@ function readProjectDay(value: unknown): ProjectDay | undefined {
   if (!isProjectDay(value)) return
 
   const weather = 'weathersData' in value ? value.weathersData : undefined
-  return { id: value.id, date: value.date, weathersData: isWeatherData(weather) ? weather : null }
+  return { ...value, weathersData: isWeatherData(weather) ? weather : null }
 }
 
-function isProjectDay(value: unknown): value is Pick<ProjectDay, 'id' | 'date'> {
+function isProjectDay(value: unknown): value is Omit<ProjectDay, 'weathersData'> {
   return !!value && typeof value === 'object'
     && 'id' in value && typeof value.id === 'string' && value.id.length > 0
+    && 'projectId' in value && typeof value.projectId === 'string'
     && 'date' in value && typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value.date)
+    && 'tasks' in value && Array.isArray(value.tasks)
+    && 'workers' in value && Array.isArray(value.workers)
+    && 'machines' in value && Array.isArray(value.machines)
+    && 'equipments' in value && Array.isArray(value.equipments)
+    && 'materials' in value && Array.isArray(value.materials)
+    && 'events' in value && Array.isArray(value.events)
+    && 'requests' in value && Array.isArray(value.requests)
+    && 'createdAtUtc' in value && typeof value.createdAtUtc === 'string'
+    && 'updatedAtUtc' in value && typeof value.updatedAtUtc === 'string'
 }
 
 export async function getLastProjectDay(): Promise<ProjectDay | null> {
