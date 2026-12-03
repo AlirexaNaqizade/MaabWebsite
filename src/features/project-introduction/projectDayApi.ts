@@ -1,87 +1,9 @@
 import { projectId } from '@/shared/projectConfig'
 import { weatherOptions } from './constants'
+import type { CreateProjectDayRequest } from './model/CreateProjectDayRequest'
+import type { ProjectDay } from './model/ProjectDay'
+import type { WeatherData } from './model/WeatherData'
 import type { ProjectIntroductionFormData } from './types'
-
-type WeatherData = Pick<ProjectIntroductionFormData, 'weather' | 'temperature' | 'windSpeed'>
-
-interface CreateProjectDayRequest {
-  projectId: string
-  weathersData: WeatherData
-}
-
-interface ImageRef {
-  url: string
-  caption: string | null
-}
-
-interface DayTaskItem {
-  id: string | null
-  description: string
-  images: ImageRef[]
-  progress: number
-  status: number
-}
-
-interface DayWorker {
-  id: string
-  name: string
-  enterDates: string[]
-  exitDates: string[]
-}
-
-interface Machine {
-  id: string | null
-  name: string
-  operators: string[]
-  workDurationInSecond: number
-  images: (ImageRef | null)[]
-}
-
-interface Equipment {
-  id: string | null
-  projectIds: string[]
-  name: string
-  operators: string[]
-  images: ImageRef[] | null
-}
-
-interface Material {
-  id: string | null
-  type: string
-  location: string
-  images: ImageRef[]
-}
-
-interface EventRecord {
-  id: string | null
-  type: string
-  time: string
-  status: string
-  importanceLevel: number
-  description: string
-}
-
-interface RequestRecord {
-  id: string | null
-  type: string
-  description: string
-}
-
-interface ProjectDay {
-  id: string
-  projectId: string
-  date: string
-  weathersData: WeatherData | null
-  tasks: DayTaskItem[]
-  workers: DayWorker[]
-  machines: Machine[]
-  equipments: Equipment[]
-  materials: Material[]
-  events: EventRecord[]
-  requests: RequestRecord[]
-  createdAtUtc: string
-  updatedAtUtc: string
-}
 
 function isWeatherData(value: unknown): value is WeatherData {
   return !!value && typeof value === 'object'
