@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { exampleActivities } from './constants'
+import { initialActivities } from './constants'
 
 export function useActivitiesDraft() {
-  const [activities, setActivities] = useState(exampleActivities)
+  const [activities, setActivities] = useState(initialActivities)
   const [page, setPage] = useState(0)
   const [selectedRow, setSelectedRow] = useState<number | null>(null)
   const [progressByRow, setProgressByRow] = useState<Record<number, number>>({})

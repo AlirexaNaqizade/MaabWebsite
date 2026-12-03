@@ -1,4 +1,4 @@
-import { activityStatusLabels, exampleActivities } from '../constants'
+import { activityStatusLabels, initialActivities } from '../constants'
 import type { ActivitiesDraft } from '../useActivitiesDraft'
 import { ActivityProgressPanel } from './ActivityProgressPanel'
 
@@ -10,7 +10,7 @@ const nextActivityStatus: Record<ActivityStatus, ActivityStatus> = {
   stopped: 'planned',
 }
 
-const rowsPerPage = exampleActivities.length
+const rowsPerPage = initialActivities.length
 
 export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
   const { activities, setActivities, page, setPage, selectedRow, setSelectedRow, progressByRow, updateProgress } = draft
@@ -60,6 +60,7 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
                       className="activity-code"
                       type="text"
                       aria-label={`کد فنی ${rowLabel}`}
+                      placeholder="C-101"
                       value={code}
                       onChange={({ target: { value } }) => updateActivity(row, (activity) => ({ ...activity, code: value }))}
                       dir="auto"
@@ -70,6 +71,7 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
                     <textarea
                       className="activity-description"
                       aria-label={`شرح فعالیت ${rowLabel}`}
+                      placeholder="مثلاً اجرای فونداسیون"
                       value={description}
                       onChange={({ target: { value } }) => updateActivity(row, (activity) => ({ ...activity, description: value }))}
                       rows={2}
