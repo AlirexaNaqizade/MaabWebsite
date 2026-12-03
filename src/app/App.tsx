@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { BrowserRouter } from 'react-router-dom'
-import { loadLastProjectDay } from '@/features/project-introduction'
+import { loadLastProjectDay } from '@/shared/project-day'
 import { AppRoutes } from './router'
 
 export function App() {

@@ -1,5 +1,5 @@
 import { createProjectDay, getLastProjectDay, updateDayWeather } from './projectDayApi'
-import type { ProjectIntroductionFormData } from './types'
+import type { WeatherData } from './model/WeatherData'
 
 const projectDateFormatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tehran' })
 let lastProjectDay: ReturnType<typeof getLastProjectDay> | undefined
@@ -12,7 +12,7 @@ export function loadLastProjectDay() {
   return lastProjectDay
 }
 
-export async function saveTodayProjectDay(data: ProjectIntroductionFormData): Promise<string> {
+export async function saveTodayProjectDay(data: WeatherData): Promise<string> {
   const cachedDay = await loadLastProjectDay()
   // The backend writes the project's local wall-clock date into ProjectDay.Date.
   if (cachedDay?.date.slice(0, 10) === projectDateFormatter.format(new Date())) {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { useActivitiesDraft } from '@/features/activities'
-import { defaultWeather } from '@/features/project-introduction'
+import { defaultWeather } from '@/shared/project-day'
 import type { ProjectIntroductionDraft } from '@/features/project-introduction'
 import { ActivitiesPage } from '@/pages/ActivitiesPage'
 import { ProjectIntroductionPage } from '@/pages/ProjectIntroductionPage'

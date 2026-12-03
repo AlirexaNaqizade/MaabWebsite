@@ -1,6 +1,6 @@
 import type { ChangeEventHandler } from 'react'
 import { Icon } from '@/shared/components/Icon'
-import { weatherOptions } from '../constants'
+import { weatherOptions } from '@/shared/project-day'
 import type { ProjectIntroductionFormData } from '../types'
 
 interface WeatherSelectorProps {

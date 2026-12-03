@@ -2,8 +2,8 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { ChangeEvent, SubmitEvent } from 'react'
 import { Icon } from '@/shared/components/Icon'
 import { InputCard } from '@/shared/components/InputCard'
-import { defaultWeather, weatherOptions } from '../constants'
-import { loadLastProjectDay, saveTodayProjectDay } from '../lastProjectDayCache'
+import { defaultWeather, loadLastProjectDay, saveTodayProjectDay, weatherOptions } from '@/shared/project-day'
+import type { WeatherData } from '@/shared/project-day'
 import type { ProjectIntroductionDraft, ProjectIntroductionFormData } from '../types'
 import { ProjectInfoCard } from './ProjectInfoCard'
 import { WeatherSection } from './WeatherSection'
@@ -31,7 +31,7 @@ export function ProjectIntroductionForm({ draft, onDraftChange, onNext }: Projec
   const [submitError, setSubmitError] = useState('')
 
   const prefillWeather = useEffectEvent(
-    (weatherData: Pick<ProjectIntroductionFormData, 'weather' | 'temperature' | 'windSpeed'>) => {
+    (weatherData: WeatherData) => {
       if (weatherEdited.current || draft.weather !== defaultWeather || draft.temperature || draft.windSpeed) return
 
       onDraftChange({

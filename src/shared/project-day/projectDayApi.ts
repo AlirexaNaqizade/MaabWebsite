@@ -1,9 +1,8 @@
 import { projectId } from '@/shared/projectConfig'
-import { weatherOptions } from './constants'
+import { weatherOptions } from './weatherOptions'
 import type { CreateProjectDayRequest } from './model/CreateProjectDayRequest'
 import type { ProjectDay } from './model/ProjectDay'
 import type { WeatherData } from './model/WeatherData'
-import type { ProjectIntroductionFormData } from './types'
 
 function isWeatherData(value: unknown): value is WeatherData {
   return !!value && typeof value === 'object'
@@ -55,7 +54,7 @@ export async function getLastProjectDay(): Promise<ProjectDay | null> {
   throw new Error(loadError)
 }
 
-export async function createProjectDay({ weather, temperature, windSpeed }: ProjectIntroductionFormData): Promise<ProjectDay> {
+export async function createProjectDay({ weather, temperature, windSpeed }: WeatherData): Promise<ProjectDay> {
   const body: CreateProjectDayRequest = {
     projectId,
     weathersData: { weather, temperature, windSpeed },
