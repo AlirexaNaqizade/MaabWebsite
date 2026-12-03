@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
+import { loadLastProjectDay } from '@/shared/project-day'
+import type { DayTaskItem, ProjectDay } from '@/shared/project-day'
 import { activityStatusLabels, initialActivities } from '../constants'
 import type { Activity } from '../constants'
-import { getProjectIncompleteTasks } from '../projectTasksApi'
 import type { ActivitiesDraft } from '../useActivitiesDraft'
 import { ActivityProgressPanel } from './ActivityProgressPanel'
 
@@ -16,33 +17,51 @@ const nextActivityStatus: Record<ActivityStatus, ActivityStatus> = {
 
 const rowsPerPage = initialActivities.length
 
+// Running, Scheduled, Stopped, Done in the backend TaskStatus enum.
+const dayTaskStatuses: readonly ActivityStatus[] = ['active', 'planned', 'stopped', 'done']
+
+function toActivity({ description, status, progress }: DayTaskItem): Activity {
+  return {
+    code: '',
+    description,
+    status: dayTaskStatuses[status] ?? 'planned',
+    progress: Number.isFinite(progress) ? Math.max(0, Math.min(100, progress)) : 0,
+  }
+}
+
 export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
-  const { activities, setActivities, page, setPage, selectedRow, setSelectedRow, progressByRow, updateProgress } = draft
-  const [loadFailed, setLoadFailed] = useState(false)
-  const needsTasks = activities === null
+  const {
+    activities, setActivities, initializeActivities, page, setPage,
+    selectedRow, setSelectedRow, progressByRow, updateProgress,
+  } = draft
+  const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
+
+  const applyProjectDay = useEffectEvent((day: ProjectDay | null) => {
+    const rows = day?.tasks.length ? day.tasks.map(toActivity) : initialActivities
+    initializeActivities(day?.id ?? null, rows)
+    setLoadStatus('ready')
+  })
 
   useEffect(() => {
-    if (!needsTasks || loadFailed) return
+    if (loadStatus !== 'loading') return
 
-    const controller = new AbortController()
-    getProjectIncompleteTasks(controller.signal).then((tasks) => {
-      if (!controller.signal.aborted) {
-        setActivities(tasks.length > 0 ? tasks : initialActivities)
-      }
+    let active = true
+    void loadLastProjectDay().then((day) => {
+      if (active) applyProjectDay(day)
     }).catch(() => {
-      if (!controller.signal.aborted) setLoadFailed(true)
+      if (active) setLoadStatus('failed')
     })
 
-    return () => controller.abort()
-  }, [needsTasks, loadFailed, setActivities])
+    return () => { active = false }
+  }, [loadStatus])
 
-  if (activities === null) {
+  if (loadStatus !== 'ready' || activities === null) {
     return (
       <div className="activities-card">
-        {loadFailed ? (
+        {loadStatus === 'failed' ? (
           <>
             <p role="alert">دریافت فعالیت‌های پروژه انجام نشد.</p>
-            <button type="button" onClick={() => setLoadFailed(false)}>تلاش دوباره</button>
+            <button type="button" onClick={() => setLoadStatus('loading')}>تلاش دوباره</button>
           </>
         ) : <p role="status">در حال دریافت فعالیت‌های پروژه…</p>}
       </div>
