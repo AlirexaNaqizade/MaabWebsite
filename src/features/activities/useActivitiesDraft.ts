@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Activity } from './constants'
 
 export function useActivitiesDraft() {
-  const [projectDayId, setProjectDayId] = useState<string | null | undefined>(undefined)
+  const [taskSnapshot, setTaskSnapshot] = useState<string | null>(null)
   const [activities, setActivities] = useState<readonly Activity[] | null>(null)
   const [page, setPage] = useState(0)
   const [selectedRow, setSelectedRow] = useState<number | null>(null)
@@ -12,10 +12,10 @@ export function useActivitiesDraft() {
     setProgressByRow((current) => ({ ...current, [row]: progress }))
   }
 
-  function initializeActivities(dayId: string | null, rows: readonly Activity[]) {
-    if (projectDayId === dayId) return
+  function initializeActivities(snapshot: string, rows: readonly Activity[]) {
+    if (taskSnapshot === snapshot) return
 
-    setProjectDayId(dayId)
+    setTaskSnapshot(snapshot)
     setActivities(rows)
     setPage(0)
     setSelectedRow(null)

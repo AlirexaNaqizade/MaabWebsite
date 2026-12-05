@@ -11,11 +11,3 @@ export interface Activity {
   status: keyof typeof activityStatusLabels
   progress?: number
 }
-
-export const initialActivities: readonly Activity[] = [
-  { code: '', description: '', status: 'active' },
-  { code: '', description: '', status: 'active' },
-  { code: '', description: '', status: 'planned' },
-  { code: '', description: '', status: 'planned' },
-  { code: '', description: '', status: 'stopped' },
-]

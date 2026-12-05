@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { loadLastProjectDay } from '@/shared/project-day'
-import type { DayTaskItem, ProjectDay } from '@/shared/project-day'
-import { activityStatusLabels, initialActivities } from '../constants'
+import { getProjectIncompleteTasks } from '../activitiesApi'
+import type { ProjectTask } from '../activitiesApi'
+import { activityStatusLabels } from '../constants'
 import type { Activity } from '../constants'
 import type { ActivitiesDraft } from '../useActivitiesDraft'
 import { ActivityProgressPanel } from './ActivityProgressPanel'
@@ -15,19 +15,10 @@ const nextActivityStatus: Record<ActivityStatus, ActivityStatus> = {
   done: 'planned',
 }
 
-const rowsPerPage = initialActivities.length
+const rowsPerPage = 5
 
 // Running, Scheduled, Stopped, Done in the backend TaskStatus enum.
-const dayTaskStatuses: readonly ActivityStatus[] = ['active', 'planned', 'stopped', 'done']
-
-function toActivity({ description, status, progress }: DayTaskItem): Activity {
-  return {
-    code: '',
-    description,
-    status: dayTaskStatuses[status] ?? 'planned',
-    progress: Number.isFinite(progress) ? Math.max(0, Math.min(100, progress)) : 0,
-  }
-}
+const taskStatuses: readonly ActivityStatus[] = ['active', 'planned', 'stopped', 'done']
 
 export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
   const {
@@ -36,23 +27,28 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
   } = draft
   const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
 
-  const applyProjectDay = useEffectEvent((day: ProjectDay | null) => {
-    const rows = day?.tasks.length ? day.tasks.map(toActivity) : initialActivities
-    initializeActivities(day?.id ?? null, rows)
+  const applyTasks = useEffectEvent((tasks: ProjectTask[]) => {
+    const rows = tasks.map(({ code, title, description, status, progress }): Activity => ({
+      code,
+      description: title.trim() || description,
+      status: taskStatuses[status] ?? 'planned',
+      progress: Math.max(0, Math.min(100, progress)),
+    }))
+    initializeActivities(JSON.stringify(tasks), rows)
     setLoadStatus('ready')
   })
 
   useEffect(() => {
     if (loadStatus !== 'loading') return
 
-    let active = true
-    void loadLastProjectDay().then((day) => {
-      if (active) applyProjectDay(day)
+    const controller = new AbortController()
+    void getProjectIncompleteTasks(controller.signal).then((tasks) => {
+      if (!controller.signal.aborted) applyTasks(tasks)
     }).catch(() => {
-      if (active) setLoadStatus('failed')
+      if (!controller.signal.aborted) setLoadStatus('failed')
     })
 
-    return () => { active = false }
+    return () => controller.abort()
   }, [loadStatus])
 
   if (loadStatus !== 'ready' || activities === null) {
@@ -91,6 +87,9 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
             </tr>
           </thead>
           <tbody>
+            {activities.length === 0 && (
+              <tr><td colSpan={3}>فعالیت ناتمامی برای این پروژه وجود ندارد.</td></tr>
+            )}
             {pageActivities.map(({ code, description, status }, offset) => {
               const row = firstRow + offset
               const rowLabel = `ردیف ${row + 1}`
