@@ -10,6 +10,7 @@ export function ActivitiesPage({ draft }: { draft: ActivitiesDraft }) {
     <main className="project-page activities-page">
       <h1>فعالیت ها</h1>
       {typeof location === 'string' && <p className="activities-location">{location}</p>}
+      <Link to="/tasks/new" state={state}>ایجاد فعالیت جدید</Link>
       <ActivitiesTable draft={draft} />
       <nav className="activities-stage-navigation" aria-label="مراحل گزارش پروژه">
         <Link className="activities-stage-link" to="/">
