@@ -99,7 +99,7 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
           <thead>
             <tr>
               <th scope="col">کد فنی</th>
-              <th scope="col">شرح فعالیت</th>
+              <th scope="col">عنوان فعالیت</th>
               <th scope="col">وضعیت</th>
             </tr>
           </thead>
@@ -125,7 +125,7 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
                   <td>
                     <textarea
                       className="activity-description"
-                      aria-label={`شرح فعالیت ${rowLabel}`}
+                      aria-label={`عنوان فعالیت ${rowLabel}`}
                       placeholder="مثلاً اجرای فونداسیون"
                       value={description}
                       onChange={({ target: { value } }) => updateActivity(row, (activity) => ({ ...activity, description: value }))}
