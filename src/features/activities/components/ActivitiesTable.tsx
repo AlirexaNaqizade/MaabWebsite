@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { getProjectIncompleteTasks } from '../activitiesApi'
 import type { ProjectTask } from '../activitiesApi'
-import { activityStatusLabels } from '../constants'
+import { activityStatusLabels, taskStatuses } from '../constants'
 import type { Activity } from '../constants'
 import type { ActivitiesDraft } from '../useActivitiesDraft'
 import { ActivityProgressPanel } from './ActivityProgressPanel'
@@ -17,10 +17,7 @@ const nextActivityStatus: Record<ActivityStatus, ActivityStatus> = {
 
 const rowsPerPage = 5
 
-// Running, Scheduled, Stopped, Done in the backend TaskStatus enum.
-const taskStatuses: readonly ActivityStatus[] = ['active', 'planned', 'stopped', 'done']
-
-export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
+export function ActivitiesTable({ draft, onReady }: { draft: ActivitiesDraft; onReady: () => void }) {
   const {
     activities, setActivities, initializeActivities, page, setPage,
     selectedRow, setSelectedRow, progressByRow, updateProgress,
@@ -28,14 +25,17 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
   const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
 
   const applyTasks = useEffectEvent((tasks: ProjectTask[]) => {
-    const rows = tasks.map(({ code, title, description, status, progress }): Activity => ({
+    const rows = tasks.map(({ id, code, title, description, status, progress }): Activity => ({
+      id,
       code,
       description: title.trim() || description,
+      taskDescription: description,
       status: taskStatuses[status] ?? 'planned',
       progress: Math.max(0, Math.min(100, progress)),
     }))
     initializeActivities(JSON.stringify(tasks), rows)
     setLoadStatus('ready')
+    onReady()
   })
 
   useEffect(() => {

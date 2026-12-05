@@ -1,4 +1,20 @@
 import { projectId } from '@/shared/projectConfig'
+import type { DayTaskItem } from '@/shared/project-day'
+
+interface AddTasksRequest {
+  id: string
+  dayTaskItems: (DayTaskItem & { id: string; code: string })[]
+}
+
+export async function addOrUpdateTasks(request: AddTasksRequest): Promise<void> {
+  const response = await fetch('/api/ProjectDays/AddOrUpdateTasks', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+  })
+
+  if (!response.ok) throw new Error('Failed to save activity changes')
+}
 
 export interface ProjectTask {
   id: string

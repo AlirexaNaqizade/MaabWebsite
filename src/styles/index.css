@@ -440,6 +440,10 @@ body {
   outline-offset: 2px;
 }
 
+.activities-editing-controls {
+  display: contents;
+}
+
 .activities-stage-navigation {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -458,6 +462,7 @@ body {
   border-radius: 0.8rem;
   background: #fff;
   color: #24252a;
+  font: inherit;
   font-weight: 700;
   text-decoration: none;
 }
@@ -474,6 +479,11 @@ body {
 
 .activities-stage-link--next:hover {
   background: #056b4b;
+}
+
+.activities-stage-link:disabled {
+  opacity: 0.65;
+  cursor: default;
 }
 
 .activities-stage-chevron {
