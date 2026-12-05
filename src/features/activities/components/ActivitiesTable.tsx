@@ -71,19 +71,6 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
   const firstRow = page * rowsPerPage
   const pageActivities = activities.slice(firstRow, firstRow + rowsPerPage)
   const hasNextPage = firstRow + rowsPerPage < activities.length
-  const canAdvance = hasNextPage || (pageActivities.length === rowsPerPage && pageActivities.every(
-    ({ code, description }) => code.trim() !== '' && description.trim() !== '',
-  ))
-
-  function goToNextPage() {
-    if (!hasNextPage) {
-      const newRows = Array.from({ length: rowsPerPage }, () => ({
-        code: '', description: '', status: 'planned' as const,
-      }))
-      setActivities((current) => current && [...current, ...newRows])
-    }
-    setPage(page + 1)
-  }
 
   function updateActivity(row: number, update: (activity: Activity) => Activity) {
     setActivities((currentActivities) => currentActivities?.map((activity, index) =>
@@ -115,9 +102,8 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
                       className="activity-code"
                       type="text"
                       aria-label={`کد فنی ${rowLabel}`}
-                      placeholder="C-101"
                       value={code}
-                      onChange={({ target: { value } }) => updateActivity(row, (activity) => ({ ...activity, code: value }))}
+                      readOnly
                       dir="auto"
                       size={7}
                     />
@@ -126,9 +112,8 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
                     <textarea
                       className="activity-description"
                       aria-label={`عنوان فعالیت ${rowLabel}`}
-                      placeholder="مثلاً اجرای فونداسیون"
                       value={description}
-                      onChange={({ target: { value } }) => updateActivity(row, (activity) => ({ ...activity, description: value }))}
+                      readOnly
                       rows={2}
                       cols={1}
                     />
@@ -163,7 +148,7 @@ export function ActivitiesTable({ draft }: { draft: ActivitiesDraft }) {
           <span aria-hidden="true">›</span>
         </button>
         <span aria-live="polite">صفحه {(page + 1).toLocaleString('fa-IR')}</span>
-        <button type="button" aria-label="صفحه بعد" disabled={!canAdvance} onClick={goToNextPage}>
+        <button type="button" aria-label="صفحه بعد" disabled={!hasNextPage} onClick={() => setPage(page + 1)}>
           <span aria-hidden="true">‹</span>
         </button>
       </nav>
