@@ -223,7 +223,8 @@ body {
   background: #056b4b;
 }
 
-.task-creation-fields {
+.task-creation-fields,
+.worker-creation-fields {
   display: grid;
   gap: 1rem;
   min-inline-size: 0;

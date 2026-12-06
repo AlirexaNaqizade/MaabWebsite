@@ -5,6 +5,7 @@ import { defaultWeather } from '@/shared/project-day'
 import type { ProjectIntroductionDraft } from '@/features/project-introduction'
 import { ActivitiesPage } from '@/pages/ActivitiesPage'
 import { CreateTaskItemPage } from '@/pages/CreateTaskItemPage'
+import { CreateWorkerPage } from '@/pages/CreateWorkerPage'
 import { ProjectIntroductionPage } from '@/pages/ProjectIntroductionPage'
 import { ProjectReviewPage } from '@/pages/ProjectReviewPage'
 import { WorkersPage } from '@/pages/WorkersPage'
@@ -27,6 +28,7 @@ export function AppRoutes() {
       <Route path="/activities" element={<ActivitiesPage draft={activitiesDraft} />} />
       <Route path="/tasks/new" element={<CreateTaskItemPage />} />
       <Route path="/workers" element={<WorkersPage />} />
+      <Route path="/workers/new" element={<CreateWorkerPage />} />
       <Route path="/project-review" element={<ProjectReviewPage />} />
     </Routes>
   )
