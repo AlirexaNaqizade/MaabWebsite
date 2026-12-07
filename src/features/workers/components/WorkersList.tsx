@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from '@/shared/components/Icon'
-import { workerGroupLabels, workersByGroup } from '../constants'
-import type { WorkerGroup } from '../constants'
+import { loadLastProjectDay } from '@/shared/project-day'
+import type { ProjectDay } from '@/shared/project-day'
 
 const rowsPerPage = 6
 
@@ -21,21 +21,31 @@ function formatShiftTotal({ arrival, departure }: ShiftTimes) {
 }
 
 export function WorkersList() {
-  const [group, setGroup] = useState<WorkerGroup>('direct')
+  const [projectDay, setProjectDay] = useState<ProjectDay | null>()
+  const [loadError, setLoadError] = useState(false)
   const [page, setPage] = useState(0)
   const [attendance, setAttendance] = useState<Partial<Record<string, boolean>>>({})
   const [editedNames, setEditedNames] = useState<Partial<Record<string, string>>>({})
   const [editedTimes, setEditedTimes] = useState<Partial<Record<string, Partial<ShiftTimes>>>>({})
-  const workers = workersByGroup[group]
-  const pageCount = Math.ceil(workers.length / rowsPerPage)
+  const workers = projectDay?.workers ?? []
+  const pageCount = Math.max(1, Math.ceil(workers.length / rowsPerPage))
   const firstRow = page * rowsPerPage
 
-  function changeGroup(value: string) {
-    if (value === 'direct' || value === 'contractor') {
-      setGroup(value)
-      setPage(0)
-    }
-  }
+  useEffect(() => {
+    let active = true
+    void loadLastProjectDay().then((day) => {
+      if (active) setProjectDay(day)
+    }, () => {
+      if (active) setLoadError(true)
+    })
+    return () => { active = false }
+  }, [])
+
+  const status = loadError
+    ? 'دریافت لیست کارکنان انجام نشد.'
+    : projectDay === undefined
+      ? 'در حال دریافت لیست کارکنان…'
+      : workers.length === 0 ? 'کارکنی برای این روز ثبت نشده است.' : ''
 
   const workersList = (
     <section className="workers-card" aria-labelledby="workers-heading">
@@ -43,18 +53,8 @@ export function WorkersList() {
         <Icon name="people" />
         لیست کارکنان
       </h1>
-      <select
-        className="workers-group-select"
-        aria-label="گروه کارکنان"
-        value={group}
-        onChange={({ target }) => changeGroup(target.value)}
-      >
-        {Object.entries(workerGroupLabels).map(([value, label]) => (
-          <option key={value} value={value}>{label}</option>
-        ))}
-      </select>
       <div className="workers-table-frame">
-        <table className="workers-table" aria-label={workerGroupLabels[group]}>
+        <table className="workers-table" aria-labelledby="workers-heading">
           <thead>
             <tr>
               <th scope="col">نام</th>
@@ -65,13 +65,17 @@ export function WorkersList() {
             </tr>
           </thead>
           <tbody>
-            {workers.slice(firstRow, firstRow + rowsPerPage).map(({ name: originalName, shift }) => {
-              const workerKey = `${group}:${originalName}`
-              const isPresent = attendance[workerKey] ?? Boolean(shift)
+            {status && <tr><td colSpan={5} role="status">{status}</td></tr>}
+            {workers.slice(firstRow, firstRow + rowsPerPage).map(({ id: workerKey, name, familyName, enterDates, exitDates }) => {
+              const originalName = [name, familyName].filter(Boolean).join(' ')
+              const arrival = enterDates?.[0]?.match(/T(\d{2}:\d{2})/)?.[1] ?? ''
+              const departure = exitDates?.at(-1)?.match(/T(\d{2}:\d{2})/)?.[1] ?? ''
+              const recordedPresence = Boolean(arrival || departure)
+              const isPresent = attendance[workerKey] ?? recordedPresence
               const timeEdits = editedTimes[workerKey]
               const times = {
-                arrival: timeEdits?.arrival ?? shift?.arrival ?? '',
-                departure: timeEdits?.departure ?? shift?.departure ?? '',
+                arrival: timeEdits?.arrival ?? arrival,
+                departure: timeEdits?.departure ?? departure,
               }
 
               return (
@@ -97,7 +101,7 @@ export function WorkersList() {
                       className={isPresent ? 'worker-status' : 'worker-status worker-status--absent'}
                       onClick={() => setAttendance((current) => ({
                         ...current,
-                        [workerKey]: !(current[workerKey] ?? Boolean(shift)),
+                        [workerKey]: !(current[workerKey] ?? recordedPresence),
                       }))}
                     >
                       {isPresent ? 'حاضر' : 'غایب'}
@@ -117,14 +121,14 @@ export function WorkersList() {
                       />
                     </td>
                   ))}
-                  <td dir="ltr">{timeEdits ? formatShiftTotal(times) : shift?.total ?? '0:00'}</td>
+                  <td dir="ltr">{formatShiftTotal(times)}</td>
                 </tr>
               )
             })}
           </tbody>
         </table>
       </div>
-      <nav className="workers-pagination" aria-label="صفحه‌بندی کارکنان">
+      {workers.length > 0 && <nav className="workers-pagination" aria-label="صفحه‌بندی کارکنان">
         <div className="workers-pagination-buttons">
           <button type="button" aria-label="صفحه قبل" disabled={page === 0} onClick={() => setPage(page - 1)}>
             <span aria-hidden="true">→</span>
@@ -136,7 +140,7 @@ export function WorkersList() {
         <span className="workers-page-number" aria-live="polite">
           صفحه {(page + 1).toLocaleString('fa-IR')} از {pageCount.toLocaleString('fa-IR')}
         </span>
-      </nav>
+      </nav>}
     </section>
   )
 
