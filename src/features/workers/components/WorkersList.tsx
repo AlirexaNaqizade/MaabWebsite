@@ -68,8 +68,8 @@ export function WorkersList() {
             {status && <tr><td colSpan={5} role="status">{status}</td></tr>}
             {workers.slice(firstRow, firstRow + rowsPerPage).map(({ id: workerKey, name, familyName, enterDates, exitDates }) => {
               const originalName = [name, familyName].filter(Boolean).join(' ')
-              const arrival = enterDates?.[0]?.match(/T(\d{2}:\d{2})/)?.[1] ?? ''
-              const departure = exitDates?.at(-1)?.match(/T(\d{2}:\d{2})/)?.[1] ?? ''
+              const arrival = enterDates?.match(/T(\d{2}:\d{2})/)?.[1] ?? ''
+              const departure = exitDates?.match(/T(\d{2}:\d{2})/)?.[1] ?? ''
               const recordedPresence = Boolean(arrival || departure)
               const isPresent = attendance[workerKey] ?? recordedPresence
               const timeEdits = editedTimes[workerKey]

@@ -16,10 +16,30 @@ function readProjectDay(value: unknown): ProjectDay | undefined {
   if (!isProjectDay(value)) return
 
   const weather = 'weathersData' in value ? value.weathersData : undefined
-  return { ...value, weathersData: isWeatherData(weather) ? weather : null }
+  return {
+    ...value,
+    weathersData: isWeatherData(weather) ? weather : null,
+    workers: value.workers.map((worker) => ({
+      ...worker,
+      enterDates: readWorkerDate(worker.enterDates, 0),
+      exitDates: readWorkerDate(worker.exitDates, -1),
+    })),
+  }
 }
 
-function isProjectDay(value: unknown): value is Omit<ProjectDay, 'weathersData'> {
+function readWorkerDate(value: unknown, legacyIndex: 0 | -1): string | null {
+  const date: unknown = Array.isArray(value) ? value.at(legacyIndex) : value
+  return typeof date === 'string' ? date : null
+}
+
+type ProjectDayResponse = Omit<ProjectDay, 'weathersData' | 'workers'> & {
+  workers: (Omit<ProjectDay['workers'][number], 'enterDates' | 'exitDates'> & {
+    enterDates: unknown
+    exitDates: unknown
+  })[]
+}
+
+function isProjectDay(value: unknown): value is ProjectDayResponse {
   return !!value && typeof value === 'object'
     && 'id' in value && typeof value.id === 'string' && value.id.length > 0
     && 'projectId' in value && typeof value.projectId === 'string'

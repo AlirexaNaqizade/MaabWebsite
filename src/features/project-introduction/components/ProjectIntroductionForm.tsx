@@ -102,7 +102,7 @@ export function ProjectIntroductionForm({ draft, onDraftChange, onNext }: Projec
         label="موقعیت پروژه"
         name={'location' satisfies keyof ProjectIntroductionFormData}
         placeholder="موقعیت پروژه را وارد کنید"
-        defaultValue={draft.location}
+        defaultValue={draft.location || 'تهران'}
         onChange={handleChange}
         required
         decoration={<Icon name="location" />}

@@ -30,7 +30,6 @@ export function ActivitiesPage({ draft }: { draft: ActivitiesDraft }) {
       <h1>فعالیت ها</h1>
       {typeof location === 'string' && <p className="activities-location">{location}</p>}
       <div inert={isSaving} className="activities-editing-controls">
-        <Link to="/tasks/new" state={state}>ایجاد فعالیت جدید</Link>
         <ActivitiesTable draft={draft} onReady={() => setIsReady(true)} />
       </div>
       {saveFailed && <p role="alert">ذخیره تغییرات فعالیت‌ها انجام نشد. دوباره تلاش کنید.</p>}
