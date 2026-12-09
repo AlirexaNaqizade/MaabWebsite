@@ -15,8 +15,10 @@ type WorkerIdentity = Pick<WorkerInput, 'name' | 'familyName' | 'code'>
 export function isDayWorker(value: unknown): value is DayWorker {
   return !!value && typeof value === 'object'
     && 'id' in value && typeof value.id === 'string' && value.id.length > 0
+    && 'code' in value && typeof value.code === 'string'
     && 'name' in value && typeof value.name === 'string'
     && (!('familyName' in value) || value.familyName === null || typeof value.familyName === 'string')
+    && (!('isPresent' in value) || value.isPresent === null || typeof value.isPresent === 'boolean')
     && 'enterDates' in value && (value.enterDates === null || typeof value.enterDates === 'string')
     && 'exitDates' in value && (value.exitDates === null || typeof value.exitDates === 'string')
 }
@@ -31,6 +33,15 @@ export async function getDayWorkers(dayId: string, signal: AbortSignal): Promise
     throw new Error('Invalid day workers response')
   }
   return workers
+}
+
+export async function addDayWorkers(dayId: string, dayWorkers: readonly DayWorker[]): Promise<void> {
+  const response = await fetch('/api/ProjectDays/AddWorkers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: dayId, dayWorkers }),
+  })
+  if (!response.ok) throw new Error('Day worker changes failed to save')
 }
 
 export async function createWorkerAndAddToProject(worker: WorkerInput): Promise<WorkerIdentity> {

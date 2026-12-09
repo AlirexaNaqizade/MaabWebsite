@@ -1,24 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Icon } from '@/shared/components/Icon'
-import type { DayWorker } from '@/shared/project-day'
-import { getDayWorkers, isDayWorker } from '../workerApi'
+import type { WorkersDraft } from '../useWorkersDraft'
+import { formatWorkerTime, workerAttendance, workerFullName } from '../workerEdits'
 
 const rowsPerPage = 6
-const projectTimeFormatter = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Tehran',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-})
 
 type ShiftTimes = { arrival: string; departure: string }
-
-function formatWorkerTime(timestamp: string | null) {
-  if (!timestamp) return ''
-
-  const time = Date.parse(timestamp)
-  return Number.isNaN(time) ? '' : projectTimeFormatter.format(time)
-}
 
 function minutesSinceMidnight(time: string) {
   const [hours, minutes] = time.split(':').map(Number)
@@ -33,44 +20,14 @@ function formatShiftTotal({ arrival, departure }: ShiftTimes) {
   return `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`
 }
 
-export function WorkersList({ dayId, addedWorker }: { dayId: string | undefined; addedWorker?: unknown }) {
-  const [dayWorkers, setDayWorkers] = useState<DayWorker[]>()
-  const [loadError, setLoadError] = useState(false)
+export function WorkersList({ draft, isSaving }: { draft: WorkersDraft; isSaving: boolean }) {
+  const { workers, status, editsById, editWorker } = draft
   const [page, setPage] = useState(0)
-  const [attendance, setAttendance] = useState<Partial<Record<string, boolean>>>({})
-  const [editedNames, setEditedNames] = useState<Partial<Record<string, string>>>({})
-  const [editedTimes, setEditedTimes] = useState<Partial<Record<string, Partial<ShiftTimes>>>>({})
-  const workers = dayId && isDayWorker(addedWorker)
-    ? [
-        dayWorkers?.find(({ id }) => id === addedWorker.id) ?? addedWorker,
-        ...(dayWorkers?.filter(({ id }) => id !== addedWorker.id) ?? []),
-      ]
-    : dayWorkers ?? []
   const pageCount = Math.max(1, Math.ceil(workers.length / rowsPerPage))
   const firstRow = page * rowsPerPage
 
-  useEffect(() => {
-    if (!dayId) return
-
-    const controller = new AbortController()
-    void getDayWorkers(dayId, controller.signal).then((workers) => {
-      if (!controller.signal.aborted) setDayWorkers(workers)
-    }, () => {
-      if (!controller.signal.aborted) setLoadError(true)
-    })
-    return () => controller.abort()
-  }, [dayId])
-
-  const status = !dayId
-    ? 'برای مشاهده کارکنان، ابتدا گزارش روزانه را ثبت کنید.'
-    : loadError
-      ? 'دریافت لیست کارکنان انجام نشد.'
-      : dayWorkers === undefined
-        ? 'در حال دریافت لیست کارکنان…'
-        : workers.length === 0 ? 'کارکنی برای این روز ثبت نشده است.' : ''
-
   const workersList = (
-    <section className="workers-card" aria-labelledby="workers-heading">
+    <section className="workers-card" aria-labelledby="workers-heading" inert={isSaving}>
       <h1 id="workers-heading">
         <Icon name="people" />
         لیست کارکنان
@@ -88,19 +45,18 @@ export function WorkersList({ dayId, addedWorker }: { dayId: string | undefined;
           </thead>
           <tbody>
             {status && <tr><td colSpan={5} role="status">{status}</td></tr>}
-            {workers.slice(firstRow, firstRow + rowsPerPage).map(({ id: workerKey, name, familyName, enterDates, exitDates }) => {
-              const originalName = [name, familyName].filter(Boolean).join(' ')
-              const hasRecordedTime = enterDates || exitDates ? true : undefined
-              const isPresent = attendance[workerKey] ?? hasRecordedTime
+            {workers.slice(firstRow, firstRow + rowsPerPage).map((worker) => {
+              const { id, enterDates, exitDates } = worker
+              const edits = editsById[id]
+              const isPresent = edits?.isPresent ?? workerAttendance(worker)
               const attendanceLabel = isPresent === undefined ? 'ثبت نشده' : isPresent ? 'حاضر' : 'غایب'
-              const timeEdits = editedTimes[workerKey]
               const times = {
-                arrival: timeEdits?.arrival ?? formatWorkerTime(enterDates),
-                departure: timeEdits?.departure ?? formatWorkerTime(exitDates),
+                arrival: edits?.arrival ?? formatWorkerTime(enterDates),
+                departure: edits?.departure ?? formatWorkerTime(exitDates),
               }
 
               return (
-                <tr key={workerKey}>
+                <tr key={id}>
                   <th scope="row">
                     <span className="worker-name">
                       <Icon name="person" />
@@ -108,11 +64,8 @@ export function WorkersList({ dayId, addedWorker }: { dayId: string | undefined;
                         type="text"
                         aria-label="نام کارکن"
                         placeholder="نام را وارد کنید"
-                        value={editedNames[workerKey] ?? originalName}
-                        onChange={({ target: { value } }) => setEditedNames((current) => ({
-                          ...current,
-                          [workerKey]: value,
-                        }))}
+                        value={edits?.fullName ?? workerFullName(worker)}
+                        onChange={({ target: { value } }) => editWorker(id, { fullName: value })}
                       />
                     </span>
                   </th>
@@ -120,10 +73,7 @@ export function WorkersList({ dayId, addedWorker }: { dayId: string | undefined;
                     <button
                       type="button"
                       className={isPresent ? 'worker-status' : 'worker-status worker-status--absent'}
-                      onClick={() => setAttendance((current) => ({
-                        ...current,
-                        [workerKey]: !(current[workerKey] ?? hasRecordedTime),
-                      }))}
+                      onClick={() => editWorker(id, { isPresent: !isPresent })}
                     >
                       {attendanceLabel}
                     </button>
@@ -135,10 +85,7 @@ export function WorkersList({ dayId, addedWorker }: { dayId: string | undefined;
                         className="worker-time"
                         aria-label={field === 'arrival' ? 'ساعت ورود' : 'ساعت خروج'}
                         value={times[field]}
-                        onChange={({ target: { value } }) => setEditedTimes((current) => ({
-                          ...current,
-                          [workerKey]: { ...current[workerKey], [field]: value },
-                        }))}
+                        onChange={({ target: { value } }) => editWorker(id, { [field]: value })}
                       />
                     </td>
                   ))}
@@ -168,7 +115,7 @@ export function WorkersList({ dayId, addedWorker }: { dayId: string | undefined;
   return (
     <>
       {workersList}
-      <section className="workers-card daily-report" aria-labelledby="daily-report-heading">
+      <section className="workers-card daily-report" aria-labelledby="daily-report-heading" inert={isSaving}>
         <h2 id="daily-report-heading">
           <label htmlFor="daily-report-description">
             <Icon name="document" />

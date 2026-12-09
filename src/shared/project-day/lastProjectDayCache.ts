@@ -12,7 +12,7 @@ export function loadLastProjectDay() {
   return lastProjectDay
 }
 
-export async function saveTodayProjectDay(data: WeatherData): Promise<string> {
+export async function saveTodayProjectDay(data: WeatherData) {
   const cachedDay = await loadLastProjectDay()
   // The backend writes the project's local wall-clock date into ProjectDay.Date.
   if (cachedDay?.date.slice(0, 10) === projectDateFormatter.format(new Date())) {
@@ -23,13 +23,15 @@ export async function saveTodayProjectDay(data: WeatherData): Promise<string> {
       || cachedWeather.windSpeed !== windSpeed) {
       const weathersData = { weather, temperature, windSpeed }
       await updateDayWeather(cachedDay.id, weathersData)
-      lastProjectDay = Promise.resolve({ ...cachedDay, weathersData })
+      const updatedDay = { ...cachedDay, weathersData }
+      lastProjectDay = Promise.resolve(updatedDay)
+      return updatedDay
     }
 
-    return cachedDay.id
+    return cachedDay
   }
 
   const createdDay = await createProjectDay(data)
   lastProjectDay = Promise.resolve(createdDay)
-  return createdDay.id
+  return createdDay
 }

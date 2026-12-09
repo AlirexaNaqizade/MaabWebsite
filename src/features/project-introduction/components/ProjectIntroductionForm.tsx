@@ -4,14 +4,14 @@ import { Icon } from '@/shared/components/Icon'
 import { InputCard } from '@/shared/components/InputCard'
 import { defaultWeather, loadLastProjectDay, saveTodayProjectDay, weatherOptions } from '@/shared/project-day'
 import type { WeatherData } from '@/shared/project-day'
-import type { ProjectIntroductionDraft, ProjectIntroductionFormData } from '../types'
+import type { ProjectIntroductionDraft, ProjectIntroductionFormData, ProjectIntroductionReportState } from '../types'
 import { ProjectInfoCard } from './ProjectInfoCard'
 import { WeatherSection } from './WeatherSection'
 
 interface ProjectIntroductionFormProps {
   draft: ProjectIntroductionDraft
   onDraftChange: (draft: ProjectIntroductionDraft) => void
-  onNext: (data: ProjectIntroductionFormData & { projectDayId: string }) => void
+  onNext: (data: ProjectIntroductionReportState) => void
 }
 
 function readDraft(form: HTMLFormElement): ProjectIntroductionDraft {
@@ -80,8 +80,8 @@ export function ProjectIntroductionForm({ draft, onDraftChange, onNext }: Projec
     setSubmitError('')
     onDraftChange(submittedDraft)
     try {
-      const projectDayId = await saveTodayProjectDay(data)
-      onNext({ ...data, projectDayId })
+      const { id, date } = await saveTodayProjectDay(data)
+      onNext({ ...data, projectDayId: id, projectDayDate: date.slice(0, 10) })
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'ذخیره گزارش روزانه انجام نشد.')
     } finally {

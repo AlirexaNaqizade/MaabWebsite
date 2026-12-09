@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { ProjectIntroductionForm } from '@/features/project-introduction'
-import type { ProjectIntroductionDraft, ProjectIntroductionFormData } from '@/features/project-introduction'
+import type { ProjectIntroductionDraft, ProjectIntroductionReportState } from '@/features/project-introduction'
 
 interface ProjectIntroductionPageProps {
   draft: ProjectIntroductionDraft
@@ -10,7 +10,7 @@ interface ProjectIntroductionPageProps {
 export function ProjectIntroductionPage({ draft, onDraftChange }: ProjectIntroductionPageProps) {
   const navigate = useNavigate()
 
-  function handleNext(data: ProjectIntroductionFormData & { projectDayId: string }) {
+  function handleNext(data: ProjectIntroductionReportState) {
     void navigate('/activities', { state: data })
   }
 
