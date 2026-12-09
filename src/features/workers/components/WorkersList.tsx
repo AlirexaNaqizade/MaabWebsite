@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '@/shared/components/Icon'
 import type { DayWorker } from '@/shared/project-day'
-import { getDayWorkers } from '../workerApi'
+import { getDayWorkers, isDayWorker } from '../workerApi'
 
 const rowsPerPage = 6
 const projectTimeFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -33,14 +33,19 @@ function formatShiftTotal({ arrival, departure }: ShiftTimes) {
   return `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`
 }
 
-export function WorkersList({ dayId }: { dayId: string | undefined }) {
+export function WorkersList({ dayId, addedWorker }: { dayId: string | undefined; addedWorker?: unknown }) {
   const [dayWorkers, setDayWorkers] = useState<DayWorker[]>()
   const [loadError, setLoadError] = useState(false)
   const [page, setPage] = useState(0)
   const [attendance, setAttendance] = useState<Partial<Record<string, boolean>>>({})
   const [editedNames, setEditedNames] = useState<Partial<Record<string, string>>>({})
   const [editedTimes, setEditedTimes] = useState<Partial<Record<string, Partial<ShiftTimes>>>>({})
-  const workers = dayWorkers ?? []
+  const workers = dayId && isDayWorker(addedWorker)
+    ? [
+        dayWorkers?.find(({ id }) => id === addedWorker.id) ?? addedWorker,
+        ...(dayWorkers?.filter(({ id }) => id !== addedWorker.id) ?? []),
+      ]
+    : dayWorkers ?? []
   const pageCount = Math.max(1, Math.ceil(workers.length / rowsPerPage))
   const firstRow = page * rowsPerPage
 

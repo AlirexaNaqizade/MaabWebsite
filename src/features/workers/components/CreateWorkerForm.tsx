@@ -1,14 +1,20 @@
 import { useRef, useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { InputCard } from '@/shared/components/InputCard'
-import { createWorkerAndAddToProject } from '../workerApi'
+import type { DayWorker } from '@/shared/project-day'
+import { addDayWorker, createWorkerAndAddToProject } from '../workerApi'
 import type { WorkerInput } from '../workerApi'
 
-export function CreateWorkerForm() {
+interface CreateWorkerFormProps {
+  dayId: string
+  onSaved: (dayWorker: DayWorker) => void
+}
+
+export function CreateWorkerForm({ dayId, onSaved }: CreateWorkerFormProps) {
   const submitting = useRef(false)
+  const pendingAssignment = useRef<{ dayId: string; code: string; id: string } | undefined>(undefined)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
-  const [saved, setSaved] = useState(false)
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -26,7 +32,6 @@ export function CreateWorkerForm() {
       type: read('type'),
     }
 
-    setSaved(false)
     if (!worker.name || !worker.familyName || !worker.code) {
       setSubmitError('نام، نام خانوادگی و کد ملی را وارد کنید.')
       return
@@ -35,12 +40,27 @@ export function CreateWorkerForm() {
     submitting.current = true
     setIsSubmitting(true)
     setSubmitError('')
+    let projectWorkerSaved = false
     try {
-      await createWorkerAndAddToProject(worker)
-      form.reset()
-      setSaved(true)
+      const savedWorker = await createWorkerAndAddToProject(worker)
+      projectWorkerSaved = true
+
+      let assignment = pendingAssignment.current
+      if (assignment?.dayId !== dayId || assignment.code !== savedWorker.code) {
+        // AddWorker upserts by ID, so retrying a lost response writes the same row.
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) =>
+          byte.toString(16).padStart(2, '0')).join('')
+        assignment = { dayId, code: savedWorker.code, id }
+        pendingAssignment.current = assignment
+      }
+
+      const dayWorker = await addDayWorker(dayId, assignment.id, savedWorker)
+      pendingAssignment.current = undefined
+      onSaved(dayWorker)
     } catch {
-      setSubmitError('افزودن کارکن به پروژه انجام نشد. دوباره تلاش کنید.')
+      setSubmitError(projectWorkerSaved
+        ? 'افزودن کارکن به گزارش روزانه انجام نشد. دوباره تلاش کنید.'
+        : 'افزودن کارکن به پروژه انجام نشد. دوباره تلاش کنید.')
     } finally {
       submitting.current = false
       setIsSubmitting(false)
@@ -58,7 +78,6 @@ export function CreateWorkerForm() {
         <InputCard label="نوع کارکن" name="type" dir="auto" />
       </fieldset>
       {submitError && <p role="alert">{submitError}</p>}
-      <div role="status">{saved && 'کارکن به پروژه اضافه شد.'}</div>
       <button className="next-button" type="submit" disabled={isSubmitting}>
         {isSubmitting ? 'در حال ذخیره…' : 'افزودن به پروژه'}
       </button>

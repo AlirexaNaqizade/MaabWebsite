@@ -10,7 +10,9 @@ export interface WorkerInput {
   type: string
 }
 
-function isDayWorker(value: unknown): value is DayWorker {
+type WorkerIdentity = Pick<WorkerInput, 'name' | 'familyName' | 'code'>
+
+export function isDayWorker(value: unknown): value is DayWorker {
   return !!value && typeof value === 'object'
     && 'id' in value && typeof value.id === 'string' && value.id.length > 0
     && 'name' in value && typeof value.name === 'string'
@@ -31,7 +33,7 @@ export async function getDayWorkers(dayId: string, signal: AbortSignal): Promise
   return workers
 }
 
-export async function createWorkerAndAddToProject(worker: WorkerInput): Promise<void> {
+export async function createWorkerAndAddToProject(worker: WorkerInput): Promise<WorkerIdentity> {
   const response = await fetch('/api/Worker/CreateWorkerAndAddToProject', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -41,8 +43,30 @@ export async function createWorkerAndAddToProject(worker: WorkerInput): Promise<
   if (!response.ok) throw new Error('Worker creation failed')
 
   const savedWorker: unknown = await response.json()
-  if (!savedWorker || typeof savedWorker !== 'object' || !('id' in savedWorker) ||
-      typeof savedWorker.id !== 'string' || !savedWorker.id) {
+  if (!savedWorker || typeof savedWorker !== 'object'
+    || !('id' in savedWorker) || typeof savedWorker.id !== 'string' || !savedWorker.id
+    || !('name' in savedWorker) || typeof savedWorker.name !== 'string'
+    || !('familyName' in savedWorker) || typeof savedWorker.familyName !== 'string'
+    || !('code' in savedWorker) || typeof savedWorker.code !== 'string') {
     throw new Error('Invalid worker response')
   }
+  const { name, familyName, code } = savedWorker
+  return { name, familyName, code }
+}
+
+export async function addDayWorker(dayId: string, id: string, worker: WorkerIdentity): Promise<DayWorker> {
+  const { name, familyName, code } = worker
+  const response = await fetch('/api/ProjectDays/AddWorker', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      id: dayId,
+      dayWorker: { id, name, familyName, code, enterDates: null, exitDates: null },
+    }),
+  })
+  if (!response.ok) throw new Error('Day worker assignment failed')
+
+  const dayWorker: unknown = await response.json()
+  if (!isDayWorker(dayWorker)) throw new Error('Invalid day worker response')
+  return dayWorker
 }
