@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '@/shared/components/Icon'
-import { loadLastProjectDay } from '@/shared/project-day'
-import type { ProjectDay } from '@/shared/project-day'
+import { getProjectWorkers } from '../workerApi'
+import type { ProjectWorker } from '../workerApi'
 
 const rowsPerPage = 6
 
@@ -21,31 +21,31 @@ function formatShiftTotal({ arrival, departure }: ShiftTimes) {
 }
 
 export function WorkersList() {
-  const [projectDay, setProjectDay] = useState<ProjectDay | null>()
+  const [projectWorkers, setProjectWorkers] = useState<ProjectWorker[]>()
   const [loadError, setLoadError] = useState(false)
   const [page, setPage] = useState(0)
   const [attendance, setAttendance] = useState<Partial<Record<string, boolean>>>({})
   const [editedNames, setEditedNames] = useState<Partial<Record<string, string>>>({})
   const [editedTimes, setEditedTimes] = useState<Partial<Record<string, Partial<ShiftTimes>>>>({})
-  const workers = projectDay?.workers ?? []
+  const workers = projectWorkers ?? []
   const pageCount = Math.max(1, Math.ceil(workers.length / rowsPerPage))
   const firstRow = page * rowsPerPage
 
   useEffect(() => {
-    let active = true
-    void loadLastProjectDay().then((day) => {
-      if (active) setProjectDay(day)
+    const controller = new AbortController()
+    void getProjectWorkers(controller.signal).then((workers) => {
+      if (!controller.signal.aborted) setProjectWorkers(workers)
     }, () => {
-      if (active) setLoadError(true)
+      if (!controller.signal.aborted) setLoadError(true)
     })
-    return () => { active = false }
+    return () => controller.abort()
   }, [])
 
   const status = loadError
     ? 'دریافت لیست کارکنان انجام نشد.'
-    : projectDay === undefined
+    : projectWorkers === undefined
       ? 'در حال دریافت لیست کارکنان…'
-      : workers.length === 0 ? 'کارکنی برای این روز ثبت نشده است.' : ''
+      : workers.length === 0 ? 'کارکنی برای این پروژه ثبت نشده است.' : ''
 
   const workersList = (
     <section className="workers-card" aria-labelledby="workers-heading">
@@ -66,16 +66,14 @@ export function WorkersList() {
           </thead>
           <tbody>
             {status && <tr><td colSpan={5} role="status">{status}</td></tr>}
-            {workers.slice(firstRow, firstRow + rowsPerPage).map(({ id: workerKey, name, familyName, enterDates, exitDates }) => {
+            {workers.slice(firstRow, firstRow + rowsPerPage).map(({ id: workerKey, name, familyName }) => {
               const originalName = [name, familyName].filter(Boolean).join(' ')
-              const arrival = enterDates?.match(/T(\d{2}:\d{2})/)?.[1] ?? ''
-              const departure = exitDates?.match(/T(\d{2}:\d{2})/)?.[1] ?? ''
-              const recordedPresence = Boolean(arrival || departure)
-              const isPresent = attendance[workerKey] ?? recordedPresence
+              const isPresent = attendance[workerKey]
+              const attendanceLabel = isPresent === undefined ? 'ثبت نشده' : isPresent ? 'حاضر' : 'غایب'
               const timeEdits = editedTimes[workerKey]
               const times = {
-                arrival: timeEdits?.arrival ?? arrival,
-                departure: timeEdits?.departure ?? departure,
+                arrival: timeEdits?.arrival ?? '',
+                departure: timeEdits?.departure ?? '',
               }
 
               return (
@@ -101,10 +99,10 @@ export function WorkersList() {
                       className={isPresent ? 'worker-status' : 'worker-status worker-status--absent'}
                       onClick={() => setAttendance((current) => ({
                         ...current,
-                        [workerKey]: !(current[workerKey] ?? recordedPresence),
+                        [workerKey]: !current[workerKey],
                       }))}
                     >
-                      {isPresent ? 'حاضر' : 'غایب'}
+                      {attendanceLabel}
                     </button>
                   </td>
                   {(['arrival', 'departure'] as const).map((field) => (

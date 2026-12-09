@@ -1,5 +1,3 @@
-import type { DayTaskItem } from './DayTaskItem'
-import type { DayWorker } from './DayWorker'
 import type { Equipment } from './Equipment'
 import type { EventRecord } from './EventRecord'
 import type { Machine } from './Machine'
@@ -12,8 +10,6 @@ export interface ProjectDay {
   projectId: string
   date: string
   weathersData: WeatherData | null
-  tasks: DayTaskItem[]
-  workers: DayWorker[]
   machines: Machine[]
   equipments: Equipment[]
   materials: Material[]

@@ -19,33 +19,14 @@ function readProjectDay(value: unknown): ProjectDay | undefined {
   return {
     ...value,
     weathersData: isWeatherData(weather) ? weather : null,
-    workers: value.workers.map((worker) => ({
-      ...worker,
-      enterDates: readWorkerDate(worker.enterDates, 0),
-      exitDates: readWorkerDate(worker.exitDates, -1),
-    })),
   }
 }
 
-function readWorkerDate(value: unknown, legacyIndex: 0 | -1): string | null {
-  const date: unknown = Array.isArray(value) ? value.at(legacyIndex) : value
-  return typeof date === 'string' ? date : null
-}
-
-type ProjectDayResponse = Omit<ProjectDay, 'weathersData' | 'workers'> & {
-  workers: (Omit<ProjectDay['workers'][number], 'enterDates' | 'exitDates'> & {
-    enterDates: unknown
-    exitDates: unknown
-  })[]
-}
-
-function isProjectDay(value: unknown): value is ProjectDayResponse {
+function isProjectDay(value: unknown): value is Omit<ProjectDay, 'weathersData'> {
   return !!value && typeof value === 'object'
     && 'id' in value && typeof value.id === 'string' && value.id.length > 0
     && 'projectId' in value && typeof value.projectId === 'string'
     && 'date' in value && typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value.date)
-    && 'tasks' in value && Array.isArray(value.tasks)
-    && 'workers' in value && Array.isArray(value.workers)
     && 'machines' in value && Array.isArray(value.machines)
     && 'equipments' in value && Array.isArray(value.equipments)
     && 'materials' in value && Array.isArray(value.materials)
