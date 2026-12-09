@@ -2,5 +2,6 @@ export { createProjectDay, getLastProjectDay, updateDayWeather } from './project
 export { loadLastProjectDay, saveTodayProjectDay } from './lastProjectDayCache'
 export { defaultWeather, weatherOptions } from './weatherOptions'
 export type { DayTaskItem } from './model/DayTaskItem'
+export type { DayWorker } from './model/DayWorker'
 export type { ProjectDay } from './model/ProjectDay'
 export type { WeatherData } from './model/WeatherData'

@@ -3,6 +3,9 @@ import { WorkersList } from '@/features/workers'
 
 export function WorkersPage() {
   const { state } = useLocation()
+  const projectDayId: unknown = state?.projectDayId
+  const dayId = typeof projectDayId === 'string' && projectDayId ? projectDayId : undefined
+
 
   return (
     <main className="project-page workers-page">
@@ -11,7 +14,7 @@ export function WorkersPage() {
           افزودن کارکن
         </Link>
       </nav>
-      <WorkersList />
+      <WorkersList key={dayId} dayId={dayId} />
       <nav className="activities-stage-navigation" aria-label="مراحل گزارش پروژه">
         <Link className="activities-stage-link" to="/activities" state={state}>
           <span className="activities-stage-chevron" aria-hidden="true" />

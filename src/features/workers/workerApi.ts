@@ -1,4 +1,5 @@
 import { projectId } from '@/shared/projectConfig'
+import type { DayWorker } from '@/shared/project-day'
 
 export interface WorkerInput {
   name: string
@@ -9,27 +10,23 @@ export interface WorkerInput {
   type: string
 }
 
-export interface ProjectWorker {
-  id: string
-  name: string
-  familyName: string
-}
-
-function isProjectWorker(value: unknown): value is ProjectWorker {
+function isDayWorker(value: unknown): value is DayWorker {
   return !!value && typeof value === 'object'
     && 'id' in value && typeof value.id === 'string' && value.id.length > 0
     && 'name' in value && typeof value.name === 'string'
-    && 'familyName' in value && typeof value.familyName === 'string'
+    && (!('familyName' in value) || value.familyName === null || typeof value.familyName === 'string')
+    && 'enterDates' in value && (value.enterDates === null || typeof value.enterDates === 'string')
+    && 'exitDates' in value && (value.exitDates === null || typeof value.exitDates === 'string')
 }
 
-export async function getProjectWorkers(signal: AbortSignal): Promise<ProjectWorker[]> {
-  const query = new URLSearchParams({ projectId })
-  const response = await fetch(`/api/Worker/GetProjectWorkers?${query}`, { signal })
-  if (!response.ok) throw new Error('Failed to load project workers')
+export async function getDayWorkers(dayId: string, signal: AbortSignal): Promise<DayWorker[]> {
+  const query = new URLSearchParams({ dayId })
+  const response = await fetch(`/api/ProjectDays/GetDayWorkers?${query}`, { signal })
+  if (!response.ok) throw new Error('Failed to load day workers')
 
   const workers: unknown = await response.json()
-  if (!Array.isArray(workers) || !workers.every(isProjectWorker)) {
-    throw new Error('Invalid project workers response')
+  if (!Array.isArray(workers) || !workers.every(isDayWorker)) {
+    throw new Error('Invalid day workers response')
   }
   return workers
 }

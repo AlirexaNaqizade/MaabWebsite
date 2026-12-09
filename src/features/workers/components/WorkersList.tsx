@@ -1,11 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '@/shared/components/Icon'
-import { getProjectWorkers } from '../workerApi'
-import type { ProjectWorker } from '../workerApi'
+import type { DayWorker } from '@/shared/project-day'
+import { getDayWorkers } from '../workerApi'
 
 const rowsPerPage = 6
+const projectTimeFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Tehran',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
 
 type ShiftTimes = { arrival: string; departure: string }
+
+function formatWorkerTime(timestamp: string | null) {
+  if (!timestamp) return ''
+
+  const time = Date.parse(timestamp)
+  return Number.isNaN(time) ? '' : projectTimeFormatter.format(time)
+}
 
 function minutesSinceMidnight(time: string) {
   const [hours, minutes] = time.split(':').map(Number)
@@ -20,32 +33,36 @@ function formatShiftTotal({ arrival, departure }: ShiftTimes) {
   return `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`
 }
 
-export function WorkersList() {
-  const [projectWorkers, setProjectWorkers] = useState<ProjectWorker[]>()
+export function WorkersList({ dayId }: { dayId: string | undefined }) {
+  const [dayWorkers, setDayWorkers] = useState<DayWorker[]>()
   const [loadError, setLoadError] = useState(false)
   const [page, setPage] = useState(0)
   const [attendance, setAttendance] = useState<Partial<Record<string, boolean>>>({})
   const [editedNames, setEditedNames] = useState<Partial<Record<string, string>>>({})
   const [editedTimes, setEditedTimes] = useState<Partial<Record<string, Partial<ShiftTimes>>>>({})
-  const workers = projectWorkers ?? []
+  const workers = dayWorkers ?? []
   const pageCount = Math.max(1, Math.ceil(workers.length / rowsPerPage))
   const firstRow = page * rowsPerPage
 
   useEffect(() => {
+    if (!dayId) return
+
     const controller = new AbortController()
-    void getProjectWorkers(controller.signal).then((workers) => {
-      if (!controller.signal.aborted) setProjectWorkers(workers)
+    void getDayWorkers(dayId, controller.signal).then((workers) => {
+      if (!controller.signal.aborted) setDayWorkers(workers)
     }, () => {
       if (!controller.signal.aborted) setLoadError(true)
     })
     return () => controller.abort()
-  }, [])
+  }, [dayId])
 
-  const status = loadError
-    ? 'دریافت لیست کارکنان انجام نشد.'
-    : projectWorkers === undefined
-      ? 'در حال دریافت لیست کارکنان…'
-      : workers.length === 0 ? 'کارکنی برای این پروژه ثبت نشده است.' : ''
+  const status = !dayId
+    ? 'برای مشاهده کارکنان، ابتدا گزارش روزانه را ثبت کنید.'
+    : loadError
+      ? 'دریافت لیست کارکنان انجام نشد.'
+      : dayWorkers === undefined
+        ? 'در حال دریافت لیست کارکنان…'
+        : workers.length === 0 ? 'کارکنی برای این روز ثبت نشده است.' : ''
 
   const workersList = (
     <section className="workers-card" aria-labelledby="workers-heading">
@@ -66,14 +83,15 @@ export function WorkersList() {
           </thead>
           <tbody>
             {status && <tr><td colSpan={5} role="status">{status}</td></tr>}
-            {workers.slice(firstRow, firstRow + rowsPerPage).map(({ id: workerKey, name, familyName }) => {
+            {workers.slice(firstRow, firstRow + rowsPerPage).map(({ id: workerKey, name, familyName, enterDates, exitDates }) => {
               const originalName = [name, familyName].filter(Boolean).join(' ')
-              const isPresent = attendance[workerKey]
+              const hasRecordedTime = enterDates || exitDates ? true : undefined
+              const isPresent = attendance[workerKey] ?? hasRecordedTime
               const attendanceLabel = isPresent === undefined ? 'ثبت نشده' : isPresent ? 'حاضر' : 'غایب'
               const timeEdits = editedTimes[workerKey]
               const times = {
-                arrival: timeEdits?.arrival ?? '',
-                departure: timeEdits?.departure ?? '',
+                arrival: timeEdits?.arrival ?? formatWorkerTime(enterDates),
+                departure: timeEdits?.departure ?? formatWorkerTime(exitDates),
               }
 
               return (
@@ -99,7 +117,7 @@ export function WorkersList() {
                       className={isPresent ? 'worker-status' : 'worker-status worker-status--absent'}
                       onClick={() => setAttendance((current) => ({
                         ...current,
-                        [workerKey]: !current[workerKey],
+                        [workerKey]: !(current[workerKey] ?? hasRecordedTime),
                       }))}
                     >
                       {attendanceLabel}
