@@ -44,6 +44,12 @@ export async function addDayWorkers(dayId: string, dayWorkers: readonly DayWorke
   if (!response.ok) throw new Error('Day worker changes failed to save')
 }
 
+export async function deleteDayWorkerByCode(dayId: string, code: string): Promise<void> {
+  const query = new URLSearchParams({ dayId, code })
+  const response = await fetch(`/api/ProjectDays/DeleteDayWorkerByCode?${query}`, { method: 'DELETE' })
+  if (!response.ok) throw new Error('Day worker deletion failed')
+}
+
 export async function createWorkerAndAddToProject(worker: WorkerInput): Promise<WorkerIdentity> {
   const response = await fetch('/api/Worker/CreateWorkerAndAddToProject', {
     method: 'POST',

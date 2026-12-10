@@ -294,6 +294,10 @@ body {
   inline-size: 27%;
 }
 
+.workers-table thead th:last-child {
+  inline-size: 3.5rem;
+}
+
 .workers-table th,
 .workers-table td {
   padding: 0.75rem clamp(0.2rem, 1vw, 0.65rem);
@@ -357,6 +361,59 @@ body {
 .worker-status--absent {
   background: #fbe2e2;
   color: #a12633;
+}
+
+.worker-delete,
+.worker-delete-actions button {
+  min-block-size: 2.75rem;
+  padding-inline: 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.worker-delete {
+  background: #fbe2e2;
+  color: #a12633;
+}
+
+.worker-delete-dialog {
+  box-sizing: border-box;
+  inline-size: min(25rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 1px solid #e6e6ea;
+  border-radius: 1rem;
+  color: inherit;
+}
+
+.worker-delete-dialog::backdrop {
+  background: #24252a80;
+}
+
+.worker-delete-dialog h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.worker-delete-dialog [role="alert"] {
+  color: #a12633;
+}
+
+.worker-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.worker-delete-actions button {
+  min-inline-size: 4.5rem;
+}
+
+.worker-delete-actions button:disabled {
+  opacity: 0.65;
+  cursor: default;
 }
 
 .workers-pagination {

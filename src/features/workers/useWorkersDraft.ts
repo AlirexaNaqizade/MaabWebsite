@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { loadLastProjectDay } from '@/shared/project-day'
 import type { DayWorker } from '@/shared/project-day'
-import { addDayWorkers, getDayWorkers, isDayWorker } from './workerApi'
+import { addDayWorkers, deleteDayWorkerByCode, getDayWorkers, isDayWorker } from './workerApi'
 import { applyWorkerEdits, changedWorkerFields } from './workerEdits'
 import type { WorkerEdits } from './workerEdits'
 
@@ -9,12 +9,13 @@ export function useWorkersDraft(dayId: string | undefined, addedWorker: unknown)
   const [dayWorkers, setDayWorkers] = useState<DayWorker[]>()
   const [loadError, setLoadError] = useState(false)
   const [editsById, setEditsById] = useState<Partial<Record<string, WorkerEdits>>>({})
-  const workers = dayId && isDayWorker(addedWorker)
+  const [deletedCodes, setDeletedCodes] = useState<ReadonlySet<string>>(() => new Set())
+  const workers = (dayId && isDayWorker(addedWorker)
     ? [
         dayWorkers?.find(({ id }) => id === addedWorker.id) ?? addedWorker,
         ...(dayWorkers?.filter(({ id }) => id !== addedWorker.id) ?? []),
       ]
-    : dayWorkers ?? []
+    : dayWorkers ?? []).filter(({ code }) => !deletedCodes.has(code))
 
   useEffect(() => {
     if (!dayId) return
@@ -30,6 +31,13 @@ export function useWorkersDraft(dayId: string | undefined, addedWorker: unknown)
 
   function editWorker(id: string, edit: WorkerEdits) {
     setEditsById((current) => ({ ...current, [id]: { ...current[id], ...edit } }))
+  }
+
+  async function deleteWorker(code: string) {
+    if (!dayId) throw new Error('Missing project day ID')
+
+    await deleteDayWorkerByCode(dayId, code)
+    setDeletedCodes((current) => new Set([...current, code]))
   }
 
   async function saveChanges(projectDayDate: unknown) {
@@ -64,7 +72,7 @@ export function useWorkersDraft(dayId: string | undefined, addedWorker: unknown)
         ? 'در حال دریافت لیست کارکنان…'
         : workers.length === 0 ? 'کارکنی برای این روز ثبت نشده است.' : ''
 
-  return { workers, status, editsById, editWorker, saveChanges }
+  return { workers, status, editsById, editWorker, deleteWorker, saveChanges }
 }
 
 export type WorkersDraft = ReturnType<typeof useWorkersDraft>
