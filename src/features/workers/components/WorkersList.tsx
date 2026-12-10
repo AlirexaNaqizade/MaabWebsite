@@ -56,10 +56,10 @@ export function WorkersList({ draft, isSaving }: { draft: WorkersDraft; isSaving
 
   const workersList = (
     <section className="workers-card" aria-labelledby="workers-heading" inert={isSaving}>
-      <h1 id="workers-heading" ref={workersHeading} tabIndex={-1}>
+      <h2 id="workers-heading" ref={workersHeading} tabIndex={-1}>
         <Icon name="people" />
         لیست کارکنان
-      </h1>
+      </h2>
       <div className="workers-table-frame">
         <table className="workers-table" aria-labelledby="workers-heading">
           <thead>

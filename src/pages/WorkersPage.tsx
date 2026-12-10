@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useWorkersDraft, WorkersList } from '@/features/workers'
+import { ReportStepIndicator } from '@/shared/components/ReportStepIndicator'
 
 export function WorkersPage() {
   const { state } = useLocation()
@@ -36,6 +37,8 @@ function WorkersStage({ dayId, addedWorker, reportState }: {
 
   return (
     <main className="project-page workers-page">
+      <h1>نیروی انسانی</h1>
+      <ReportStepIndicator currentStep="workers" />
       <nav className="activities-stage-navigation" aria-label="مدیریت کارکنان">
         <Link className="activities-stage-link activities-stage-link--next" to="/workers/new" state={reportState} inert={isSaving}>
           افزودن کارکن

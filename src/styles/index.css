@@ -20,6 +20,73 @@ body {
   font-size: clamp(1.4rem, 5vw, 1.85rem);
 }
 
+.report-step-indicator {
+  --step-size: clamp(2rem, 8vw, 3rem);
+  margin-block-end: 1.25rem;
+  padding: 0.85rem 0.65rem 1rem;
+  border: 1px solid #e1e6ed;
+  border-radius: 1rem;
+  background: #fff;
+  color: #48586d;
+}
+
+.report-step-indicator p {
+  margin: 0 0 0.75rem;
+  padding-inline: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.report-step-indicator ol {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-step-indicator ol::before {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 12.5%;
+  inset-block-end: calc(var(--step-size) / 2 - 1px);
+  border-block-start: 2px dashed #c7d2df;
+  content: '';
+}
+
+.report-step-indicator li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  align-items: end;
+  gap: 0.6rem;
+  padding-inline: 0.15rem;
+  text-align: center;
+  font-size: clamp(0.75rem, 2.8vw, 0.95rem);
+  font-weight: 700;
+}
+
+.report-step-number {
+  display: grid;
+  place-items: center;
+  inline-size: var(--step-size);
+  block-size: var(--step-size);
+  border-radius: 50%;
+  background: #e2e8f0;
+}
+
+.report-step-indicator [aria-current='step'] {
+  color: #087c58;
+}
+
+.report-step-indicator [aria-current='step'] .report-step-number {
+  background: #087c58;
+  box-shadow: 0 0 0 0.25rem #e1f1eb;
+  color: #fff;
+}
+
 .project-form {
   display: grid;
   gap: 1rem;
@@ -262,7 +329,7 @@ body {
   box-shadow: 0 3px 8px #24252a0d;
 }
 
-.workers-card h1 {
+.workers-card #workers-heading {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -542,7 +609,7 @@ body {
 }
 
 .activities-location {
-  margin: -0.75rem 0 1.25rem;
+  margin: 0 0 1.25rem;
   text-align: center;
   color: #555862;
   overflow-wrap: anywhere;

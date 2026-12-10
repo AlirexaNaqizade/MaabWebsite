@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ActivitiesTable } from '@/features/activities'
 import type { ActivitiesDraft } from '@/features/activities'
+import { ReportStepIndicator } from '@/shared/components/ReportStepIndicator'
 
 export function ActivitiesPage({ draft }: { draft: ActivitiesDraft }) {
   const { state } = useLocation()
@@ -28,6 +29,7 @@ export function ActivitiesPage({ draft }: { draft: ActivitiesDraft }) {
   return (
     <main className="project-page activities-page">
       <h1>فعالیت ها</h1>
+      <ReportStepIndicator currentStep="activities" />
       {typeof location === 'string' && <p className="activities-location">{location}</p>}
       <div inert={isSaving} className="activities-editing-controls">
         <ActivitiesTable draft={draft} onReady={() => setIsReady(true)} />
