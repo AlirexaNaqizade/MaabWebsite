@@ -38,8 +38,13 @@ export function MachineCard() {
           </dd>
         </div>
         <div className="machine-card-field">
-          <dt>نام اپراتور <Icon name="person" /></dt>
-          <dd>حمید سلطانی</dd>
+          <dt>
+            <label htmlFor="machine-operator-name">نام اپراتور</label>
+            <Icon name="person" />
+          </dt>
+          <dd>
+            <input id="machine-operator-name" type="text" placeholder="نام اپراتور را وارد کنید" />
+          </dd>
         </div>
       </dl>
 

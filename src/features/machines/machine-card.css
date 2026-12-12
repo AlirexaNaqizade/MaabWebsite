@@ -113,7 +113,7 @@
   background: #fff;
 }
 
-.machine-card-field--name input,
+.machine-card-field input,
 .machine-card-field--description textarea {
   display: block;
   box-sizing: border-box;
