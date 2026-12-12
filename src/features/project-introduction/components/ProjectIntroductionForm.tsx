@@ -11,6 +11,8 @@ import { WeatherSection } from './WeatherSection'
 interface ProjectIntroductionFormProps {
   draft: ProjectIntroductionDraft
   onDraftChange: (draft: ProjectIntroductionDraft) => void
+  isSaving: boolean
+  onSavingChange: (isSaving: boolean) => void
   onNext: (data: ProjectIntroductionReportState) => void
 }
 
@@ -24,10 +26,11 @@ function readDraft(form: HTMLFormElement): ProjectIntroductionDraft {
   }
 }
 
-export function ProjectIntroductionForm({ draft, onDraftChange, onNext }: ProjectIntroductionFormProps) {
+export function ProjectIntroductionForm({
+  draft, onDraftChange, isSaving, onSavingChange, onNext,
+}: ProjectIntroductionFormProps) {
   const submitting = useRef(false)
   const weatherEdited = useRef(false)
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
   const prefillWeather = useEffectEvent(
@@ -76,7 +79,7 @@ export function ProjectIntroductionForm({ draft, onDraftChange, onNext }: Projec
     }
 
     submitting.current = true
-    setIsSubmitting(true)
+    onSavingChange(true)
     setSubmitError('')
     onDraftChange(submittedDraft)
     try {
@@ -86,7 +89,7 @@ export function ProjectIntroductionForm({ draft, onDraftChange, onNext }: Projec
       setSubmitError(error instanceof Error ? error.message : 'ذخیره گزارش روزانه انجام نشد.')
     } finally {
       submitting.current = false
-      setIsSubmitting(false)
+      onSavingChange(false)
     }
   }
 
@@ -109,8 +112,8 @@ export function ProjectIntroductionForm({ draft, onDraftChange, onNext }: Projec
       />
       <WeatherSection draft={draft} onChange={handleChange} />
       {submitError && <p role="alert">{submitError}</p>}
-      <button className="next-button" type="submit" disabled={isSubmitting}>
-        {isSubmitting ? 'در حال ذخیره…' : 'مرحله بعد'}
+      <button className="next-button" type="submit" disabled={isSaving}>
+        {isSaving ? 'در حال ذخیره…' : 'مرحله بعد'}
       </button>
     </form>
   )

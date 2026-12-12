@@ -58,14 +58,29 @@ body {
 
 .report-step-indicator li {
   display: grid;
+}
+
+.report-step-indicator a {
+  display: grid;
   grid-template-rows: 1fr auto;
   justify-items: center;
   align-items: end;
   gap: 0.6rem;
   padding-inline: 0.15rem;
   text-align: center;
+  color: inherit;
   font-size: clamp(0.75rem, 2.8vw, 0.95rem);
   font-weight: 700;
+  text-decoration: none;
+}
+
+.report-step-indicator a:hover {
+  text-decoration: underline;
+}
+
+.report-step-indicator a:focus-visible {
+  border-radius: 0.4rem;
+  outline: 2px solid #087c58;
 }
 
 .report-step-number {

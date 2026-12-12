@@ -38,7 +38,7 @@ function WorkersStage({ dayId, addedWorker, reportState }: {
   return (
     <main className="project-page workers-page">
       <h1>نیروی انسانی</h1>
-      <ReportStepIndicator currentStep="workers" />
+      <ReportStepIndicator currentStep="workers" reportState={reportState} isSaving={isSaving} />
       <nav className="activities-stage-navigation" aria-label="مدیریت کارکنان">
         <Link className="activities-stage-link activities-stage-link--next" to="/workers/new" state={reportState} inert={isSaving}>
           افزودن کارکن

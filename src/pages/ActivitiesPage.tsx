@@ -29,14 +29,14 @@ export function ActivitiesPage({ draft }: { draft: ActivitiesDraft }) {
   return (
     <main className="project-page activities-page">
       <h1>فعالیت ها</h1>
-      <ReportStepIndicator currentStep="activities" />
+      <ReportStepIndicator currentStep="activities" reportState={state} isSaving={isSaving} />
       {typeof location === 'string' && <p className="activities-location">{location}</p>}
       <div inert={isSaving} className="activities-editing-controls">
         <ActivitiesTable draft={draft} onReady={() => setIsReady(true)} />
       </div>
       {saveFailed && <p role="alert">ذخیره تغییرات فعالیت‌ها انجام نشد. دوباره تلاش کنید.</p>}
       <nav className="activities-stage-navigation" aria-label="مراحل گزارش پروژه">
-        <Link className="activities-stage-link" to="/" inert={isSaving}>
+        <Link className="activities-stage-link" to="/" state={state} inert={isSaving}>
           <span className="activities-stage-chevron" aria-hidden="true" />
           مرحله قبل
         </Link>
