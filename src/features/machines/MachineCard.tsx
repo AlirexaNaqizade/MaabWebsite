@@ -42,6 +42,20 @@ export function MachineCard() {
     }))
   }
 
+  function deleteMachine() {
+    setPagination(current => {
+      if (current.machines.length === 1) {
+        return { machines: [emptyMachine], pageIndex: 0 }
+      }
+
+      const remainingMachines = current.machines.filter((_, index) => index !== current.pageIndex)
+      return {
+        machines: remainingMachines,
+        pageIndex: Math.min(current.pageIndex, remainingMachines.length - 1),
+      }
+    })
+  }
+
   function changePage(offset: number) {
     setPagination(current => ({
       ...current,
@@ -82,7 +96,7 @@ export function MachineCard() {
           <span role="status" aria-label={`دستگاه ${pageNumber} از ${totalPages}`}>
             {pageNumber} / {totalPages}
           </span>
-          <button className="machine-card-delete" type="button" aria-label="حذف دستگاه" disabled>
+          <button className="machine-card-delete" type="button" aria-label="حذف دستگاه" onClick={deleteMachine}>
             <Icon name="trash" />
           </button>
         </div>

@@ -93,6 +93,7 @@
 .machine-card .machine-card-delete {
   inline-size: 2.75rem;
   color: #657681;
+  cursor: pointer;
 }
 
 .machine-card-details {
