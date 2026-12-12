@@ -27,7 +27,7 @@ function WorkersStage({ dayId, addedWorker, reportState }: {
     setIsSaving(true)
     try {
       await draft.saveChanges(reportState.projectDayDate)
-      void navigate('/project-review', { state: reportState })
+      void navigate('/machines', { state: reportState })
     } catch {
       setSaveFailed(true)
     } finally {
