@@ -6,8 +6,8 @@ export function MachinesPage() {
 
   return (
     <main className="project-page">
+      <h1>ماشین آلات</h1>
       <ReportStepIndicator currentStep="machines" reportState={state} isSaving={false} />
-      <h1>ماشین‌آلات</h1>
     </main>
   )
 }
