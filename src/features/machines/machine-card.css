@@ -1,0 +1,334 @@
+.machine-card {
+  --machine-accent: #087d60;
+  display: grid;
+  gap: clamp(0.85rem, 3vw, 1.4rem);
+  padding: clamp(0.8rem, 3.5vw, 1.5rem);
+  border: 1px solid #e6e6ea;
+  border-radius: 1.35rem;
+  background: #fff;
+  color: #161e29;
+  box-shadow: 0 3px 8px #24252a0d;
+}
+
+.machine-card-header,
+.machine-card-header h2,
+.machine-card button,
+.machine-card-pagination,
+.machine-card-position {
+  display: flex;
+  align-items: center;
+}
+
+.machine-card-header {
+  flex-wrap: wrap;
+  gap: clamp(0.4rem, 2vw, 0.75rem);
+}
+
+.machine-card-header h2 {
+  gap: 0.45rem;
+  margin: 0;
+  font-size: clamp(1rem, 4vw, 1.4rem);
+}
+
+.machine-card-header h2 .form-icon {
+  color: var(--machine-accent);
+}
+
+.machine-card-tag {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: #e5f4ee;
+  color: var(--machine-accent);
+  font-size: clamp(0.75rem, 3vw, 1rem);
+  font-weight: 700;
+}
+
+.machine-card button {
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--machine-accent);
+  font: inherit;
+  opacity: 1;
+}
+
+.machine-card .machine-card-add {
+  gap: 0.25rem;
+  margin-inline-start: auto;
+  padding-inline: clamp(0.5rem, 2vw, 1rem);
+  border-radius: 0.85rem;
+  background: #008659;
+  color: #fff;
+  font-weight: 700;
+}
+
+.machine-card-pagination {
+  justify-content: space-between;
+  padding-block-end: 0.4rem;
+  border-block-end: 1px solid #e4e9e9;
+}
+
+.machine-card .machine-card-arrow {
+  inline-size: clamp(2.75rem, 12vw, 4.5rem);
+  aspect-ratio: 1;
+  border: 1px solid #cbd4d8;
+  border-radius: 50%;
+}
+
+.machine-card-position {
+  gap: clamp(0.35rem, 3vw, 1.25rem);
+  color: #465463;
+  font-weight: 700;
+}
+
+.machine-card .machine-card-delete {
+  inline-size: 2.75rem;
+  color: #657681;
+}
+
+.machine-card-details {
+  display: grid;
+  gap: clamp(0.85rem, 3vw, 1.4rem);
+  margin: 0;
+}
+
+.machine-card-field {
+  padding-block: clamp(0.625rem, 2.5vw, 1rem);
+  padding-inline: clamp(0.75rem, 3vw, 1.25rem);
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  background: #e9eef1;
+}
+
+.machine-card-field--name {
+  border-color: var(--machine-accent);
+  background: #fff;
+}
+
+.machine-card-field--description {
+  min-block-size: clamp(7rem, 28vw, 10rem);
+  border-color: #cbd4d8;
+  background: #fff;
+}
+
+.machine-card-field--description textarea {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.machine-card-field--description:focus-within {
+  border-color: var(--machine-accent);
+  outline: 1px solid var(--machine-accent);
+}
+
+.machine-card-field--description textarea:focus {
+  outline: none;
+}
+
+.machine-card-field dt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  color: #465463;
+  font-weight: 600;
+}
+
+.machine-card-field--name dt {
+  color: var(--machine-accent);
+}
+
+.machine-card-field dd {
+  margin: 0.55rem 0 0;
+  font-size: clamp(1.05rem, 4vw, 1.45rem);
+  font-weight: 700;
+}
+
+.machine-card-status {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.machine-card-status legend {
+  margin-block-end: 0.65rem;
+  padding: 0;
+  color: #465463;
+  font-weight: 600;
+}
+
+.machine-card-status-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.35rem, 2vw, 0.75rem);
+}
+
+.machine-card .machine-card-status-option {
+  gap: clamp(0.2rem, 1.5vw, 0.55rem);
+  min-block-size: clamp(2.75rem, 12vw, 4.5rem);
+  padding-inline: 0.2rem;
+  border: 1px solid #dfe5e8;
+  border-radius: 0.9rem;
+  background: #f6f8fa;
+  color: #465463;
+  font-size: clamp(0.75rem, 3.5vw, 1.1rem);
+  font-weight: 700;
+}
+
+.machine-card-status-option .form-icon {
+  inline-size: clamp(1rem, 4vw, 1.45rem);
+  block-size: clamp(1rem, 4vw, 1.45rem);
+}
+
+.machine-card .machine-card-status-option[aria-pressed='true'] {
+  border-color: var(--machine-accent);
+  background: #e5f4ee;
+  color: var(--machine-accent);
+}
+
+.machine-card-runtime {
+  padding: clamp(0.65rem, 2.5vw, 1.15rem);
+  border: 1px solid var(--machine-accent);
+  border-radius: 1rem;
+}
+
+.machine-card-runtime h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 0.65rem;
+  color: var(--machine-accent);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.machine-card-runtime-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.45rem, 2vw, 0.85rem);
+  margin: 0;
+}
+
+.machine-card-runtime-values > div {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.3rem;
+  min-block-size: clamp(2.75rem, 12vw, 4.5rem);
+  padding-inline: clamp(0.5rem, 2vw, 1.15rem);
+  border: 1px solid #cbd4d8;
+  border-radius: 0.9rem;
+  background: #f6f8fa;
+}
+
+.machine-card-runtime-values dt {
+  color: #465463;
+  font-size: clamp(0.8rem, 3.5vw, 1rem);
+  font-weight: 600;
+}
+
+.machine-card-runtime-values dd {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.machine-card-runtime-values input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(1.15rem, 4.5vw, 1.5rem);
+  font-weight: 700;
+  text-align: start;
+}
+
+.machine-card-runtime-values > div:focus-within {
+  border-color: var(--machine-accent);
+  outline: 1px solid var(--machine-accent);
+}
+
+.machine-card-runtime-values input:focus {
+  outline: none;
+}
+
+.machine-photos-card {
+  margin-block-start: clamp(0.85rem, 3vw, 1.4rem);
+}
+
+.machine-photos-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.machine-photos-header h2 {
+  margin: 0;
+  font-size: clamp(1rem, 4vw, 1.4rem);
+}
+
+.machine-photos-header span,
+.machine-photos-hint,
+.machine-photo-hint {
+  color: #53626e;
+  font-weight: 600;
+}
+
+.machine-photos-header span {
+  white-space: nowrap;
+}
+
+.machine-photos-hint {
+  margin: 0;
+}
+
+.machine-photos-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 2.5vw, 1rem);
+}
+
+.machine-card .machine-photo-slot {
+  flex-direction: column;
+  gap: clamp(0.4rem, 2vw, 0.75rem);
+  min-block-size: clamp(9rem, 40vw, 14rem);
+  padding: 0.6rem 0.25rem;
+  border: 2px dashed #cbd4d8;
+  border-radius: 1rem;
+  background: #f6f8fa;
+  color: inherit;
+}
+
+.machine-photo-icon {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(2.5rem, 12vw, 4rem);
+  aspect-ratio: 1;
+  border-radius: 0.85rem;
+  background: #e5f4ee;
+  color: var(--machine-accent);
+}
+
+.machine-photo-slot bdi {
+  font-size: clamp(1rem, 4vw, 1.25rem);
+  font-weight: 700;
+}
+
+.machine-photo-hint {
+  font-size: clamp(0.75rem, 3.5vw, 1rem);
+}
