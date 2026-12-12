@@ -29,8 +29,13 @@ export function MachineCard() {
 
       <dl className="machine-card-details">
         <div className="machine-card-field machine-card-field--name">
-          <dt>نام دستگاه <Icon name="truck" /></dt>
-          <dd>تاور کرین لیبهر ۱۰ تن</dd>
+          <dt>
+            <label htmlFor="machine-name">نام دستگاه</label>
+            <Icon name="truck" />
+          </dt>
+          <dd>
+            <input id="machine-name" type="text" placeholder="نام دستگاه را وارد کنید" />
+          </dd>
         </div>
         <div className="machine-card-field">
           <dt>نام اپراتور <Icon name="person" /></dt>

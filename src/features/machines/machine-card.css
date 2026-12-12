@@ -113,6 +113,7 @@
   background: #fff;
 }
 
+.machine-card-field--name input,
 .machine-card-field--description textarea {
   display: block;
   box-sizing: border-box;
@@ -122,14 +123,19 @@
   background: transparent;
   color: inherit;
   font: inherit;
+}
+
+.machine-card-field--description textarea {
   resize: vertical;
 }
 
+.machine-card-field--name:focus-within,
 .machine-card-field--description:focus-within {
   border-color: var(--machine-accent);
   outline: 1px solid var(--machine-accent);
 }
 
+.machine-card-field--name input:focus,
 .machine-card-field--description textarea:focus {
   outline: none;
 }
