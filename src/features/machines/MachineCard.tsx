@@ -1,7 +1,12 @@
+import { useState } from 'react'
 import { Icon } from '@/shared/components/Icon'
 import './machine-card.css'
 
+type MachineStatus = 'active' | 'idle' | 'broken'
+
 export function MachineCard() {
+  const [status, setStatus] = useState<MachineStatus>('active')
+
   return (
     <section className="machine-card" aria-labelledby="machine-card-heading">
       <header className="machine-card-header">
@@ -48,16 +53,33 @@ export function MachineCard() {
         </div>
       </dl>
 
-      <fieldset className="machine-card-status" disabled>
+      <fieldset className="machine-card-status">
         <legend>وضعیت دستگاه</legend>
         <div className="machine-card-status-options">
-          <button className="machine-card-status-option" type="button" aria-pressed="true">
+          <button
+            className="machine-card-status-option"
+            type="button"
+            aria-pressed={status === 'active'}
+            onClick={() => setStatus('active')}
+          >
             <Icon name="circleCheck" /> فعال
           </button>
-          <button className="machine-card-status-option" type="button" aria-pressed="false">
+          <button
+            className="machine-card-status-option"
+            type="button"
+            data-status="idle"
+            aria-pressed={status === 'idle'}
+            onClick={() => setStatus('idle')}
+          >
             <Icon name="circlePause" /> غیرفعال
           </button>
-          <button className="machine-card-status-option" type="button" aria-pressed="false">
+          <button
+            className="machine-card-status-option"
+            type="button"
+            data-status="broken"
+            aria-pressed={status === 'broken'}
+            onClick={() => setStatus('broken')}
+          >
             <Icon name="triangleAlert" /> خراب
           </button>
         </div>
@@ -79,8 +101,13 @@ export function MachineCard() {
 
       <dl className="machine-card-details">
         <div className="machine-card-field">
-          <dt>محل استقرار <Icon name="location" /></dt>
-          <dd>محور مرکزی کارگاه (فونداسیون ۱)</dd>
+          <dt>
+            <label htmlFor="machine-location">محل استقرار</label>
+            <Icon name="location" />
+          </dt>
+          <dd>
+            <input id="machine-location" type="text" placeholder="محل استقرار دستگاه را وارد کنید" />
+          </dd>
         </div>
         <div className="machine-card-field machine-card-field--description">
           <dt>

@@ -202,6 +202,18 @@
   color: var(--machine-accent);
 }
 
+.machine-card .machine-card-status-option[data-status='idle'][aria-pressed='true'] {
+  border-color: #b45309;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.machine-card .machine-card-status-option[data-status='broken'][aria-pressed='true'] {
+  border-color: #b91c1c;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 .machine-card-runtime {
   padding: clamp(0.65rem, 2.5vw, 1.15rem);
   border: 1px solid var(--machine-accent);
