@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation, useMatch } from 'react-router-dom'
 import { useActivitiesDraft } from '@/features/activities'
+import { useMachinesDraft } from '@/features/machines'
 import { defaultWeather } from '@/shared/project-day'
 import type { ProjectIntroductionDraft } from '@/features/project-introduction'
 import { ActivitiesPage } from '@/pages/ActivitiesPage'
@@ -19,6 +20,12 @@ export function AppRoutes() {
     windSpeed: '',
   })
   const activitiesDraft = useActivitiesDraft()
+  const { state } = useLocation()
+  const isMachinesPage = useMatch('/machines') !== null
+  const projectDayId: unknown = state?.projectDayId
+  const machinesDraft = useMachinesDraft(
+    isMachinesPage && typeof projectDayId === 'string' && projectDayId ? projectDayId : undefined,
+  )
 
   return (
     <Routes>
@@ -30,7 +37,7 @@ export function AppRoutes() {
       <Route path="/tasks/new" element={<CreateTaskItemPage />} />
       <Route path="/workers" element={<WorkersPage />} />
       <Route path="/workers/new" element={<CreateWorkerPage />} />
-      <Route path="/machines" element={<MachinesPage />} />
+      <Route path="/machines" element={<MachinesPage draft={machinesDraft} />} />
       <Route path="/project-review" element={<ProjectReviewPage />} />
     </Routes>
   )

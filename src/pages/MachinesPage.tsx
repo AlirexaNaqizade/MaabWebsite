@@ -1,25 +1,49 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { MachineCard, MachinePhotosCard } from '@/features/machines'
+import type { MachinesDraft } from '@/features/machines'
 import { ReportStepIndicator } from '@/shared/components/ReportStepIndicator'
 
-export function MachinesPage() {
-  const { state } = useLocation()
+export function MachinesPage({ draft }: { draft: MachinesDraft }) {
+  const { state: reportState } = useLocation()
+  const navigate = useNavigate()
+  const { dayId, isSaving, loadFailed, saveError } = draft
+  const isReady = draft.machines.length > 0
+
+  async function handleNext() {
+    if (await draft.saveChanges()) {
+      void navigate('/project-review', { state: reportState })
+    }
+  }
 
   return (
     <main className="project-page">
       <h1>ماشین آلات</h1>
-      <ReportStepIndicator currentStep="machines" reportState={state} isSaving={false} />
-      <MachineCard />
+      <ReportStepIndicator currentStep="machines" reportState={reportState} isSaving={isSaving} />
+      {!dayId && <p role="alert">ابتدا اطلاعات پایه گزارش روزانه را ذخیره کنید.</p>}
+      {dayId && !isReady && !loadFailed && <p role="status">در حال دریافت ماشین‌آلات…</p>}
+      {loadFailed && (
+        <div>
+          <p role="alert">دریافت ماشین‌آلات انجام نشد.</p>
+          <button className="activities-stage-link" type="button" onClick={draft.retryLoad}>تلاش دوباره</button>
+        </div>
+      )}
+      <MachineCard {...draft} />
       <MachinePhotosCard />
+      {saveError && <p role="alert">{saveError}</p>}
       <nav className="activities-stage-navigation" aria-label="مراحل گزارش روزانه">
-        <Link className="activities-stage-link" to="/workers" state={state}>
+        <Link className="activities-stage-link" to="/workers" state={reportState} inert={isSaving}>
           <span className="activities-stage-chevron" aria-hidden="true" />
           مرحله قبل
         </Link>
-        <Link className="activities-stage-link activities-stage-link--next" to="/project-review" state={state}>
+        <button
+          className="activities-stage-link activities-stage-link--next"
+          type="button"
+          disabled={!isReady || isSaving}
+          onClick={() => void handleNext()}
+        >
           <span className="activities-stage-chevron" aria-hidden="true" />
-          مرحله بعد
-        </Link>
+          {isSaving ? 'در حال ذخیره…' : 'مرحله بعد'}
+        </button>
       </nav>
     </main>
   )

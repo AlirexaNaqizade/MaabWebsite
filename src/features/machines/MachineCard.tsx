@@ -1,79 +1,24 @@
-import { useState } from 'react'
 import { Icon } from '@/shared/components/Icon'
+import { machineStatus } from './machineDraft'
+import type { MachinesDraft } from './useMachinesDraft'
 import './machine-card.css'
-
-type MachineStatus = 'active' | 'idle' | 'broken'
-
-type MachineDraft = {
-  name: string
-  operatorName: string
-  status: MachineStatus
-  hours: string
-  minutes: string
-  location: string
-  description: string
-}
-
-const emptyMachine: MachineDraft = {
-  name: '',
-  operatorName: '',
-  status: 'active',
-  hours: '',
-  minutes: '',
-  location: '',
-  description: '',
-}
 
 const pageNumberFormat = new Intl.NumberFormat('fa-IR')
 
-export function MachineCard() {
-  const [{ machines, pageIndex }, setPagination] = useState({
-    machines: [emptyMachine],
-    pageIndex: 0,
-  })
+type MachineCardProps = Pick<MachinesDraft,
+  'machines' | 'pageIndex' | 'addMachine' | 'deleteMachine' | 'changePage' | 'updateMachine' | 'isSaving'>
+
+export function MachineCard({
+  machines, pageIndex, addMachine, deleteMachine, changePage, updateMachine, isSaving,
+}: MachineCardProps) {
   const machine = machines[pageIndex]
   const pageNumber = pageNumberFormat.format(pageIndex + 1)
   const totalPages = pageNumberFormat.format(machines.length)
 
-  function addMachine() {
-    setPagination(current => ({
-      machines: [...current.machines, emptyMachine],
-      pageIndex: current.machines.length,
-    }))
-  }
-
-  function deleteMachine() {
-    setPagination(current => {
-      if (current.machines.length === 1) {
-        return { machines: [emptyMachine], pageIndex: 0 }
-      }
-
-      const remainingMachines = current.machines.filter((_, index) => index !== current.pageIndex)
-      return {
-        machines: remainingMachines,
-        pageIndex: Math.min(current.pageIndex, remainingMachines.length - 1),
-      }
-    })
-  }
-
-  function changePage(offset: number) {
-    setPagination(current => ({
-      ...current,
-      pageIndex: Math.max(0, Math.min(current.machines.length - 1, current.pageIndex + offset)),
-    }))
-  }
-
-  function updateMachine(changes: Partial<MachineDraft>) {
-    setPagination(current => ({
-      ...current,
-      machines: current.machines.map((draft, index) =>
-        index === pageIndex ? { ...draft, ...changes } : draft,
-      ),
-    }))
-  }
+  if (!machine) return null
 
   return (
-    <section className="machine-card" aria-labelledby="machine-card-heading">
+    <section className="machine-card" aria-labelledby="machine-card-heading" inert={isSaving}>
       <header className="machine-card-header">
         <h2 id="machine-card-heading"><Icon name="truck" /> ماشین‌آلات</h2>
         <bdi className="machine-card-tag" dir="ltr">Machine-{pageIndex + 1}</bdi>
@@ -150,8 +95,8 @@ export function MachineCard() {
           <button
             className="machine-card-status-option"
             type="button"
-            aria-pressed={machine.status === 'active'}
-            onClick={() => updateMachine({ status: 'active' })}
+            aria-pressed={machine.status === machineStatus.active}
+            onClick={() => updateMachine({ status: machineStatus.active })}
           >
             <Icon name="circleCheck" /> فعال
           </button>
@@ -159,8 +104,8 @@ export function MachineCard() {
             className="machine-card-status-option"
             type="button"
             data-status="idle"
-            aria-pressed={machine.status === 'idle'}
-            onClick={() => updateMachine({ status: 'idle' })}
+            aria-pressed={machine.status === machineStatus.idle}
+            onClick={() => updateMachine({ status: machineStatus.idle })}
           >
             <Icon name="circlePause" /> غیرفعال
           </button>
@@ -168,8 +113,8 @@ export function MachineCard() {
             className="machine-card-status-option"
             type="button"
             data-status="broken"
-            aria-pressed={machine.status === 'broken'}
-            onClick={() => updateMachine({ status: 'broken' })}
+            aria-pressed={machine.status === machineStatus.broken}
+            onClick={() => updateMachine({ status: machineStatus.broken })}
           >
             <Icon name="triangleAlert" /> خراب
           </button>
