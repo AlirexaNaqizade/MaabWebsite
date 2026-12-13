@@ -6,8 +6,10 @@ import { ReportStepIndicator } from '@/shared/components/ReportStepIndicator'
 export function MachinesPage({ draft }: { draft: MachinesDraft }) {
   const { state: reportState } = useLocation()
   const navigate = useNavigate()
-  const { dayId, isSaving, loadFailed, saveError } = draft
+  const { dayId, isSaving, isDeleting, isUploadingPhoto, loadFailed, saveError, photoUpload } = draft
+  const isBusy = isSaving || isDeleting
   const isReady = draft.machines.length > 0
+  const machine = draft.machines[draft.pageIndex]
 
   async function handleNext() {
     if (await draft.saveChanges()) {
@@ -18,7 +20,7 @@ export function MachinesPage({ draft }: { draft: MachinesDraft }) {
   return (
     <main className="project-page">
       <h1>ماشین آلات</h1>
-      <ReportStepIndicator currentStep="machines" reportState={reportState} isSaving={isSaving} />
+      <ReportStepIndicator currentStep="machines" reportState={reportState} isSaving={isBusy} />
       {!dayId && <p role="alert">ابتدا اطلاعات پایه گزارش روزانه را ذخیره کنید.</p>}
       {dayId && !isReady && !loadFailed && <p role="status">در حال دریافت ماشین‌آلات…</p>}
       {loadFailed && (
@@ -28,17 +30,25 @@ export function MachinesPage({ draft }: { draft: MachinesDraft }) {
         </div>
       )}
       <MachineCard {...draft} />
-      <MachinePhotosCard />
+      <MachinePhotosCard
+        key={machine?.id}
+        machine={machine}
+        upload={draft.uploadMachinePhoto}
+        isUploading={isUploadingPhoto}
+        isSaving={isBusy}
+        uploadFailed={photoUpload?.status === 'failed' && photoUpload.machineId === machine?.id}
+      />
+      {isDeleting && <p role="status">در حال حذف دستگاه…</p>}
       {saveError && <p role="alert">{saveError}</p>}
       <nav className="activities-stage-navigation" aria-label="مراحل گزارش روزانه">
-        <Link className="activities-stage-link" to="/workers" state={reportState} inert={isSaving}>
+        <Link className="activities-stage-link" to="/workers" state={reportState} inert={isBusy}>
           <span className="activities-stage-chevron" aria-hidden="true" />
           مرحله قبل
         </Link>
         <button
           className="activities-stage-link activities-stage-link--next"
           type="button"
-          disabled={!isReady || isSaving}
+          disabled={!isReady || isBusy || isUploadingPhoto}
           onClick={() => void handleNext()}
         >
           <span className="activities-stage-chevron" aria-hidden="true" />

@@ -350,6 +350,13 @@
   color: var(--machine-accent);
 }
 
+.machine-photo-preview {
+  inline-size: min(100%, 14rem);
+  block-size: clamp(4.5rem, 23vw, 8rem);
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
 .machine-photo-slot bdi {
   font-size: clamp(1rem, 4vw, 1.25rem);
   font-weight: 700;

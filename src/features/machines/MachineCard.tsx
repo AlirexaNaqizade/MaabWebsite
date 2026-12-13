@@ -6,10 +6,10 @@ import './machine-card.css'
 const pageNumberFormat = new Intl.NumberFormat('fa-IR')
 
 type MachineCardProps = Pick<MachinesDraft,
-  'machines' | 'pageIndex' | 'addMachine' | 'deleteMachine' | 'changePage' | 'updateMachine' | 'isSaving'>
+  'machines' | 'pageIndex' | 'addMachine' | 'deleteMachine' | 'changePage' | 'updateMachine' | 'isSaving' | 'isDeleting' | 'photoUpload'>
 
 export function MachineCard({
-  machines, pageIndex, addMachine, deleteMachine, changePage, updateMachine, isSaving,
+  machines, pageIndex, addMachine, deleteMachine, changePage, updateMachine, isSaving, isDeleting, photoUpload,
 }: MachineCardProps) {
   const machine = machines[pageIndex]
   const pageNumber = pageNumberFormat.format(pageIndex + 1)
@@ -18,7 +18,7 @@ export function MachineCard({
   if (!machine) return null
 
   return (
-    <section className="machine-card" aria-labelledby="machine-card-heading" inert={isSaving}>
+    <section className="machine-card" aria-labelledby="machine-card-heading" inert={isSaving || isDeleting}>
       <header className="machine-card-header">
         <h2 id="machine-card-heading"><Icon name="truck" /> ماشین‌آلات</h2>
         <bdi className="machine-card-tag" dir="ltr">Machine-{pageIndex + 1}</bdi>
@@ -41,7 +41,13 @@ export function MachineCard({
           <span role="status" aria-label={`دستگاه ${pageNumber} از ${totalPages}`}>
             {pageNumber} / {totalPages}
           </span>
-          <button className="machine-card-delete" type="button" aria-label="حذف دستگاه" onClick={deleteMachine}>
+          <button
+            className="machine-card-delete"
+            type="button"
+            aria-label="حذف دستگاه"
+            disabled={isDeleting || (photoUpload?.status === 'uploading' && photoUpload.machineId === machine.id)}
+            onClick={() => void deleteMachine()}
+          >
             <Icon name="trash" />
           </button>
         </div>

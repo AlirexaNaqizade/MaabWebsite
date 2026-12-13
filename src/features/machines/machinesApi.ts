@@ -44,3 +44,9 @@ export async function addDayMachines(
   })
   if (!response.ok) throw new Error('Day machine changes failed to save')
 }
+
+export async function deleteDayMachine(dayId: string, machineId: string): Promise<void> {
+  const query = new URLSearchParams({ dayId, machineId })
+  const response = await fetch(`/api/Projects/DeleteMachine?${query}`, { method: 'DELETE' })
+  if (!response.ok && response.status !== 404) throw new Error('Failed to delete day machine')
+}

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { uploadImage } from '@/shared/api/uploadImage'
 import { createMachineDraft, machineUpdate } from './machineDraft'
 import type { DayMachine, MachineDraft } from './machineDraft'
-import { addDayMachines, getDayMachines } from './machinesApi'
+import { addDayMachines, deleteDayMachine, getDayMachines } from './machinesApi'
 
 interface ReportMachinesDraft {
   originals: DayMachine[]
@@ -10,7 +11,9 @@ interface ReportMachinesDraft {
   loadFailed: boolean
   saveError: string
   isSaving: boolean
+  isDeleting: boolean
   attemptedIds: ReadonlySet<string>
+  photoUpload: { machineId: string; status: 'uploading' | 'failed' } | null
 }
 
 const emptyDraft: ReportMachinesDraft = {
@@ -20,14 +23,17 @@ const emptyDraft: ReportMachinesDraft = {
   loadFailed: false,
   saveError: '',
   isSaving: false,
+  isDeleting: false,
   attemptedIds: new Set(),
+  photoUpload: null,
 }
 
 export function useMachinesDraft(dayId: string | undefined) {
   const [draftsByDay, setDraftsByDay] = useState(() => new Map<string, ReportMachinesDraft>())
   const draft = (dayId ? draftsByDay.get(dayId) : undefined) ?? emptyDraft
-  const { originals, machines, pageIndex, loadFailed, saveError, isSaving, attemptedIds } = draft
+  const { originals, machines, pageIndex, loadFailed, saveError, isSaving, isDeleting, attemptedIds, photoUpload } = draft
   const isLoaded = machines.length > 0
+  const isUploadingPhoto = photoUpload?.status === 'uploading'
 
   useEffect(() => {
     if (!dayId || isLoaded || loadFailed) return
@@ -68,13 +74,38 @@ export function useMachinesDraft(dayId: string | undefined) {
     }))
   }
 
-  function deleteMachine() {
-    const remainingMachines = machines.filter((_, index) => index !== pageIndex)
-    const nextMachines = remainingMachines.length ? remainingMachines : [createMachineDraft()]
-    updateDraft(() => ({
-      machines: nextMachines,
-      pageIndex: Math.max(0, Math.min(pageIndex, remainingMachines.length - 1)),
-    }))
+  async function deleteMachine() {
+    const machine = machines[pageIndex]
+    if (!dayId || !machine || isSaving || isDeleting
+      || (isUploadingPhoto && photoUpload.machineId === machine.id)) return
+
+    const { id } = machine
+    if (originals.some(original => original.id === id) || attemptedIds.has(id)) {
+      updateDraft(() => ({ isDeleting: true, saveError: '' }))
+      try {
+        await deleteDayMachine(dayId, id)
+      } catch {
+        updateDraft(() => ({ isDeleting: false, saveError: 'حذف دستگاه انجام نشد. دوباره تلاش کنید.' }))
+        return
+      }
+    }
+
+    const replacement = machines.length === 1 ? [createMachineDraft()] : []
+    updateDraft(current => {
+      const remainingMachines = current.machines.filter(item => item.id !== id)
+      const nextMachines = remainingMachines.length ? remainingMachines : replacement
+      const attemptedIds = new Set(current.attemptedIds)
+      attemptedIds.delete(id)
+      return {
+        machines: nextMachines,
+        pageIndex: Math.min(current.pageIndex, nextMachines.length - 1),
+        originals: current.originals.filter(original => original.id !== id),
+        attemptedIds,
+        photoUpload: current.photoUpload?.machineId === id ? null : current.photoUpload,
+        isDeleting: false,
+        saveError: '',
+      }
+    })
   }
 
   function changePage(offset: number) {
@@ -83,7 +114,7 @@ export function useMachinesDraft(dayId: string | undefined) {
     }))
   }
 
-  function updateMachine(changes: Partial<Omit<MachineDraft, 'id'>>) {
+  function updateMachine(changes: Partial<Omit<MachineDraft, 'id' | 'images'>>) {
     updateDraft(current => ({
       machines: current.machines.map((draft, index) =>
         index === current.pageIndex ? { ...draft, ...changes } : draft,
@@ -91,8 +122,28 @@ export function useMachinesDraft(dayId: string | undefined) {
     }))
   }
 
+  async function uploadMachinePhoto(machineId: string, slotIndex: number, file: File) {
+    if (!dayId || isSaving || isDeleting || isUploadingPhoto) return
+    updateDraft(() => ({ photoUpload: { machineId, status: 'uploading' } }))
+    try {
+      const url = await uploadImage(file)
+      updateDraft(current => ({
+        photoUpload: null,
+        machines: current.machines.map(machine => {
+          if (machine.id !== machineId) return machine
+          const images = Array.from({ length: Math.max(machine.images.length, slotIndex + 1) }, (_, index) =>
+            index === slotIndex ? { url, caption: null } : machine.images[index] ?? null,
+          )
+          return { ...machine, images }
+        }),
+      }))
+    } catch {
+      updateDraft(() => ({ photoUpload: { machineId, status: 'failed' } }))
+    }
+  }
+
   async function saveChanges() {
-    if (!dayId || !machines.length || isSaving) return false
+    if (!dayId || !machines.length || isSaving || isDeleting || isUploadingPhoto) return false
     const savedById = new Map(originals.map(machine => [machine.id, machine]))
     const deletedIds = new Set([...savedById.keys(), ...attemptedIds])
     const updates: DayMachine[] = []
@@ -141,8 +192,9 @@ export function useMachinesDraft(dayId: string | undefined) {
   }
 
   return {
-    dayId, machines, pageIndex, loadFailed, retryLoad, saveError, isSaving,
+    dayId, machines, pageIndex, loadFailed, retryLoad, saveError, isSaving, isDeleting, photoUpload, isUploadingPhoto,
     addMachine, deleteMachine, changePage, updateMachine, saveChanges,
+    uploadMachinePhoto,
   }
 }
 

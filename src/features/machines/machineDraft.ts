@@ -23,6 +23,7 @@ export interface MachineDraft {
   minutes: string
   location: string
   description: string
+  images: DayMachine['images']
 }
 
 export function createMachineDraft(machine?: DayMachine): MachineDraft {
@@ -37,6 +38,7 @@ export function createMachineDraft(machine?: DayMachine): MachineDraft {
     minutes: machine ? String(Math.floor(seconds / 60) % 60) : '',
     location: machine?.location ?? '',
     description: machine?.description ?? '',
+    images: machine?.images ?? [],
   }
 }
 
@@ -46,8 +48,8 @@ function readRuntimePart(value: string) {
 }
 
 export function machineUpdate(draft: MachineDraft, original?: DayMachine, retry = false): DayMachine | undefined {
-  const { id, name, operatorName, status, hours, minutes, location, description } = draft
-  if (!original && status === machineStatus.active
+  const { id, name, operatorName, status, hours, minutes, location, description, images } = draft
+  if (!original && !images.some(Boolean) && status === machineStatus.active
     && ![name, operatorName, hours, minutes, location, description].some(value => value.trim())) return
 
   const hourCount = readRuntimePart(hours)
@@ -63,12 +65,12 @@ export function machineUpdate(draft: MachineDraft, original?: DayMachine, retry 
   const workDurationInSecond = Math.floor(originalSeconds / 60) * 60 === enteredSeconds
     ? originalSeconds
     : enteredSeconds
-  const update = { id, name, operatorName, status, workDurationInSecond, location, description,
-    images: original?.images ?? [] }
+  const update = { id, name, operatorName, status, workDurationInSecond, location, description, images }
 
   if (!retry && original && name === original.name && operatorName === original.operatorName
     && status === original.status && workDurationInSecond === originalSeconds
-    && location === (original.location ?? '') && description === original.description) return
+    && location === (original.location ?? '') && description === original.description
+    && images === original.images) return
 
   return update
 }
