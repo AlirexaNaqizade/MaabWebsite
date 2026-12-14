@@ -145,15 +145,17 @@ export function useMachinesDraft(dayId: string | undefined) {
   async function saveChanges() {
     if (!dayId || !machines.length || isSaving || isDeleting || isUploadingPhoto) return false
     const savedById = new Map(originals.map(machine => [machine.id, machine]))
-    const deletedIds = new Set([...savedById.keys(), ...attemptedIds])
+    const abandonedAttemptIds = new Set(attemptedIds)
     const updates: DayMachine[] = []
 
     for (const [index, draft] of machines.entries()) {
       const original = savedById.get(draft.id)
       try {
         const update = machineUpdate(draft, original, attemptedIds.has(draft.id))
-        if (update) updates.push(update)
-        if (original || update) deletedIds.delete(draft.id)
+        if (update) {
+          updates.push(update)
+          abandonedAttemptIds.delete(draft.id)
+        }
       } catch (error) {
         const saveError = error instanceof Error ? error.message : 'اطلاعات دستگاه را بررسی کنید.'
         updateDraft(() => ({ pageIndex: index, saveError }))
@@ -161,20 +163,24 @@ export function useMachinesDraft(dayId: string | undefined) {
       }
     }
 
-    if (!updates.length && !deletedIds.size) {
+    if (!updates.length && !abandonedAttemptIds.size) {
       updateDraft(() => ({ saveError: '' }))
       return true
     }
 
-    // Keep IDs stable if a request is retried after the server has applied some edits.
-    updateDraft(() => ({
-      isSaving: true,
-      saveError: '',
-      attemptedIds: new Set([...attemptedIds, ...updates.map(({ id }) => id)]),
-    }))
+    updateDraft(() => ({ isSaving: true, saveError: '' }))
     try {
-      await addDayMachines(dayId, updates, [...deletedIds])
-      for (const id of deletedIds) savedById.delete(id)
+      // A failed save may have persisted a new draft that was later cleared.
+      for (const id of abandonedAttemptIds) {
+        await deleteDayMachine(dayId, id)
+      }
+
+      if (updates.length) {
+        updateDraft(() => ({
+          attemptedIds: new Set([...attemptedIds, ...updates.map(({ id }) => id)]),
+        }))
+        await addDayMachines(dayId, updates)
+      }
       for (const machine of updates) savedById.set(machine.id, machine)
       updateDraft(() => ({
         originals: [...savedById.values()],

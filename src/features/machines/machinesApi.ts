@@ -34,13 +34,11 @@ export async function getDayMachines(dayId: string, signal: AbortSignal): Promis
   return machines
 }
 
-export async function addDayMachines(
-  dayId: string, dayMachines: DayMachine[], deletedMachineIds: string[],
-): Promise<void> {
+export async function addDayMachines(dayId: string, dayMachines: DayMachine[]): Promise<void> {
   const response = await fetch('/api/ProjectDays/AddMachines', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id: dayId, dayMachines, deletedMachineIds }),
+    body: JSON.stringify({ id: dayId, dayMachines }),
   })
   if (!response.ok) throw new Error('Day machine changes failed to save')
 }
