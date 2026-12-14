@@ -1,15 +1,13 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useEquipmentDraft } from '@/features/equipment'
+import type { EquipmentDraft } from '@/features/equipment'
 import { ReportStepIndicator } from '@/shared/components/ReportStepIndicator'
 import { ReportAssetCard } from '@/shared/components/report-asset/ReportAssetCard'
 import { ReportAssetPhotosCard } from '@/shared/components/report-asset/ReportAssetPhotosCard'
 
-export function EquipmentPage() {
+export function EquipmentPage({ draft }: { draft: EquipmentDraft }) {
   const { state: reportState } = useLocation()
   const navigate = useNavigate()
-  const projectDayId: unknown = reportState?.projectDayId
-  const dayId = typeof projectDayId === 'string' && projectDayId ? projectDayId : undefined
-  const draft = useEquipmentDraft(dayId)
+  const { dayId } = draft
 
   async function handleNext() {
     if (await draft.saveChanges()) {

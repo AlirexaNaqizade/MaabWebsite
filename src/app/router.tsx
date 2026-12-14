@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Route, Routes, useLocation, useMatch } from 'react-router-dom'
 import { useActivitiesDraft } from '@/features/activities'
+import { useEquipmentDraft } from '@/features/equipment'
 import { useMachinesDraft } from '@/features/machines'
 import { defaultWeather } from '@/shared/project-day'
 import type { ProjectIntroductionDraft } from '@/features/project-introduction'
@@ -24,9 +25,9 @@ export function AppRoutes() {
   const { state } = useLocation()
   const isMachinesPage = useMatch('/machines') !== null
   const projectDayId: unknown = state?.projectDayId
-  const machinesDraft = useMachinesDraft(
-    isMachinesPage && typeof projectDayId === 'string' && projectDayId ? projectDayId : undefined,
-  )
+  const dayId = typeof projectDayId === 'string' && projectDayId ? projectDayId : undefined
+  const machinesDraft = useMachinesDraft(isMachinesPage ? dayId : undefined)
+  const equipmentDraft = useEquipmentDraft(dayId)
 
   return (
     <Routes>
@@ -39,7 +40,7 @@ export function AppRoutes() {
       <Route path="/workers" element={<WorkersPage />} />
       <Route path="/workers/new" element={<CreateWorkerPage />} />
       <Route path="/machines" element={<MachinesPage draft={machinesDraft} />} />
-      <Route path="/equipment" element={<EquipmentPage />} />
+      <Route path="/equipment" element={<EquipmentPage draft={equipmentDraft} />} />
       <Route path="/project-review" element={<ProjectReviewPage />} />
     </Routes>
   )
