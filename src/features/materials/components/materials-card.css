@@ -185,6 +185,18 @@
   resize: none;
 }
 
+.materials-card-value input::placeholder,
+.materials-card-value textarea::placeholder,
+.materials-card-hint {
+  color: #536d87;
+  font-weight: 400;
+}
+
+.materials-card-hint {
+  display: block;
+  font-size: 0.75rem;
+}
+
 .materials-card-value input:focus,
 .materials-card-value textarea:focus {
   outline: none;

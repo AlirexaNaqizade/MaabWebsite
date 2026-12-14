@@ -13,10 +13,11 @@ interface MaterialFieldProps {
   label: string
   icon?: ComponentProps<typeof Icon>['name']
   variant?: 'accent' | 'outlined'
+  hint?: string
   children: ReactNode
 }
 
-function MaterialField({ field, label, icon, variant, children }: MaterialFieldProps) {
+function MaterialField({ field, label, icon, variant, hint, children }: MaterialFieldProps) {
   return (
     <div className="materials-card-field" data-variant={variant}>
       <div className="materials-card-label">
@@ -24,6 +25,7 @@ function MaterialField({ field, label, icon, variant, children }: MaterialFieldP
         {icon && <Icon name={icon} />}
       </div>
       <div className="materials-card-value">{children}</div>
+      {hint && <small id={`material-${field}-hint`} className="materials-card-hint">{hint}</small>}
     </div>
   )
 }
@@ -68,17 +70,19 @@ export function MaterialsCard({ draft }: { draft: MaterialsDraft }) {
           </div>
 
           <MaterialField field="type" label="نوع مصالح (Type)" icon="package" variant="accent">
-            <textarea id="material-type" rows={2} value={material.type}
+            <textarea id="material-type" rows={2} value={material.type} placeholder="مثلاً بتن آماده"
               onChange={event => updateMaterial('type', event.target.value)} />
           </MaterialField>
 
           <div className="materials-card-arrival">
-            <MaterialField field="arrivalTime" label="ساعت ورود" icon="clock">
+            <MaterialField field="arrivalTime" label="ساعت ورود" icon="clock"
+              hint={material.arrivalTime ? undefined : 'مثلاً ۸:۳۰'}>
               <input id="material-arrivalTime" type="time" dir="ltr" value={material.arrivalTime}
+                aria-describedby={material.arrivalTime ? undefined : 'material-arrivalTime-hint'}
                 onChange={event => updateMaterial('arrivalTime', event.target.value)} />
             </MaterialField>
             <MaterialField field="unit" label="واحد" icon="scales">
-              <input id="material-unit" type="text" value={material.unit}
+              <input id="material-unit" type="text" value={material.unit} placeholder="مثلاً کیلوگرم"
                 onChange={event => updateMaterial('unit', event.target.value)} />
             </MaterialField>
           </div>
@@ -87,11 +91,13 @@ export function MaterialsCard({ draft }: { draft: MaterialsDraft }) {
             <div className="materials-card-quantities">
               <MaterialField field="receivedQuantity" label="مقدار ورودی" variant="outlined">
                 <input id="material-receivedQuantity" type="text" inputMode="decimal" value={material.receivedQuantity}
+                  placeholder="مثلاً ۱۲۰"
                   onChange={event => updateMaterial('receivedQuantity', event.target.value)} />
                 {material.unit && <span>{material.unit}</span>}
               </MaterialField>
               <MaterialField field="usedQuantity" label="مقدار مصرفی" variant="accent">
                 <input id="material-usedQuantity" type="text" inputMode="decimal" value={material.usedQuantity}
+                  placeholder="مثلاً ۶۶"
                   onChange={event => updateMaterial('usedQuantity', event.target.value)} />
                 {material.unit && <span>{material.unit}</span>}
               </MaterialField>
@@ -109,7 +115,7 @@ export function MaterialsCard({ draft }: { draft: MaterialsDraft }) {
           </div>
 
           <MaterialField field="location" label="محل مصرف" icon="location">
-            <textarea id="material-location" rows={2} value={material.location}
+            <textarea id="material-location" rows={2} value={material.location} placeholder="مثلاً فونداسیون پایه شرقی"
               onChange={event => updateMaterial('location', event.target.value)} />
           </MaterialField>
         </>
