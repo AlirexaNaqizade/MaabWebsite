@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { MaterialsCard } from '@/features/materials'
 import { ReportStepIndicator } from '@/shared/components/ReportStepIndicator'
 
 const materialsTitle = 'مصالح'
@@ -20,6 +21,7 @@ export function MaterialsPage() {
     <main className="project-page">
       <h1>{materialsTitle}</h1>
       <ReportStepIndicator currentStep="materials" reportState={reportState} isSaving={false} />
+      <MaterialsCard />
       <nav className="activities-stage-navigation" aria-label="مراحل گزارش روزانه">
         <Link className="activities-stage-link" to="/equipment" state={reportState}>
           <span className="activities-stage-chevron" aria-hidden="true" />
