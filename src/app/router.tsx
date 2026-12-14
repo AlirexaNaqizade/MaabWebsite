@@ -24,10 +24,11 @@ export function AppRoutes() {
   const activitiesDraft = useActivitiesDraft()
   const { state } = useLocation()
   const isMachinesPage = useMatch('/machines') !== null
+  const isEquipmentPage = useMatch('/equipment') !== null
   const projectDayId: unknown = state?.projectDayId
   const dayId = typeof projectDayId === 'string' && projectDayId ? projectDayId : undefined
   const machinesDraft = useMachinesDraft(isMachinesPage ? dayId : undefined)
-  const equipmentDraft = useEquipmentDraft(dayId)
+  const equipmentDraft = useEquipmentDraft(isEquipmentPage ? dayId : undefined)
 
   return (
     <Routes>
