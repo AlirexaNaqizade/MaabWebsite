@@ -3,6 +3,15 @@ import { uploadImage } from '@/shared/api/uploadImage'
 import { sampleMaterials } from './materialCardDraft'
 import type { MaterialCardFields } from './materialCardDraft'
 
+const emptyMaterialFields: MaterialCardFields = {
+  type: '',
+  arrivalTime: '',
+  unit: '',
+  receivedQuantity: '',
+  usedQuantity: '',
+  location: '',
+}
+
 export function useMaterialsDraft() {
   const [materials, setMaterials] = useState(sampleMaterials)
   const [pageIndex, setPageIndex] = useState(0)
@@ -13,14 +22,17 @@ export function useMaterialsDraft() {
 
   function addMaterial() {
     const id = String(nextId.current++)
-    setMaterials(current => [...current, {
-      id, type: '', arrivalTime: '', unit: '', receivedQuantity: '', usedQuantity: '', location: '', images: [],
-    }])
+    setMaterials(current => [...current, { id, ...emptyMaterialFields, images: [] }])
     setPageIndex(materials.length)
   }
 
   function deleteMaterial() {
     if (!material || uploadingMaterialId.current === material.id) return
+
+    if (materials.length === 1) {
+      setMaterials(current => current.map(item => item.id === material.id ? { ...item, ...emptyMaterialFields } : item))
+      return
+    }
 
     setMaterials(current => current.filter(item => item.id !== material.id))
     setPageIndex(Math.max(0, Math.min(pageIndex, materials.length - 2)))
