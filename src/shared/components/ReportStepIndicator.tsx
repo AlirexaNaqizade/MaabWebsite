@@ -6,6 +6,7 @@ const reportSteps = [
   { id: 'workers', label: 'نیروی انسانی', path: '/workers' },
   { id: 'machines', label: 'ماشین‌آلات', path: '/machines' },
   { id: 'equipment', label: 'تجهیزات', path: '/equipment' },
+  { id: 'materials', label: 'مصالح', path: '/materials' },
   { id: 'review', label: 'بازبینی پروژه', path: '/project-review' },
 ] as const
 

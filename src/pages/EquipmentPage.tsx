@@ -12,7 +12,7 @@ export function EquipmentPage({ draft }: { draft: EquipmentDraft }) {
 
   async function handleNext() {
     if (await draft.saveChanges()) {
-      void navigate('/project-review', { state: reportState })
+      void navigate('/materials', { state: reportState })
     }
   }
 

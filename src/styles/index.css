@@ -51,7 +51,7 @@ body {
 .report-step-indicator ol::before {
   position: absolute;
   z-index: -1;
-  inset-inline: calc(100% / 12);
+  inset-inline: calc(100% / 14);
   inset-block-end: calc(var(--step-size) / 2 - 1px);
   border-block-start: 2px dashed #c7d2df;
   content: '';
@@ -77,6 +77,11 @@ body {
 
 .report-step-indicator a:hover {
   text-decoration: underline;
+}
+
+.report-step-indicator a > span:first-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .report-step-indicator a:focus-visible {
