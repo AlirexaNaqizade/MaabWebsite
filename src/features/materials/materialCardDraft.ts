@@ -1,5 +1,6 @@
-export interface MaterialCardDraft {
-  id: number
+import type { ImageRef } from '@/shared/project-day/model/ImageRef'
+
+export interface MaterialCardFields {
   type: string
   arrivalTime: string
   unit: string
@@ -8,33 +9,41 @@ export interface MaterialCardDraft {
   location: string
 }
 
+export interface MaterialCardDraft extends MaterialCardFields {
+  id: string
+  images: (ImageRef | null)[]
+}
+
 export const sampleMaterials: MaterialCardDraft[] = [
   {
-    id: 1,
+    id: '1',
     type: 'بتن آماده عیار ۳۵۰ (میکسر)',
     arrivalTime: '08:15',
     unit: 'متر مکعب',
     receivedQuantity: '۱۲۰',
     usedQuantity: '۶۶',
     location: 'فونداسیون پایه شرقی، محور ۳ تا ۵',
+    images: [],
   },
   {
-    id: 2,
+    id: '2',
     type: 'میلگرد آجدار',
     arrivalTime: '09:30',
     unit: 'کیلوگرم',
     receivedQuantity: '۸۰۰',
     usedQuantity: '۳۲۰',
     location: 'آرماتوربندی فونداسیون',
+    images: [],
   },
   {
-    id: 3,
+    id: '3',
     type: 'ماسه شسته',
     arrivalTime: '10:45',
     unit: 'متر مکعب',
     receivedQuantity: '۲۵',
     usedQuantity: '۱۰',
     location: 'محوطه کارگاه',
+    images: [],
   },
 ]
 

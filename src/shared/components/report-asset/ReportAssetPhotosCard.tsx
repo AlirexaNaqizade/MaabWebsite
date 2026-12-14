@@ -8,7 +8,8 @@ const photoCountFormat = new Intl.NumberFormat('fa-IR')
 
 interface ReportAssetPhotosCardProps {
   title: string
-  item: ReportAssetItem | undefined
+  hint?: string
+  item: Pick<ReportAssetItem, 'id' | 'images'> | undefined
   onPhotoSelect: (id: string, slotIndex: number, file: File) => void | Promise<void>
   isUploading?: boolean
   isBusy?: boolean
@@ -16,7 +17,7 @@ interface ReportAssetPhotosCardProps {
 }
 
 export function ReportAssetPhotosCard({
-  title, item, onPhotoSelect, isUploading, isBusy, uploadFailed,
+  title, hint = 'جایگاه تصویر دستگاه را انتخاب کنید.', item, onPhotoSelect, isUploading, isBusy, uploadFailed,
 }: ReportAssetPhotosCardProps) {
   const fileInput = useRef<HTMLInputElement>(null)
   const selectedSlot = useRef(0)
@@ -30,7 +31,7 @@ export function ReportAssetPhotosCard({
         <span aria-label={`${photoCount} تصویر از ${slotCount} تصویر`}>{photoCount} / {slotCount}</span>
       </header>
 
-      <p className="machine-photos-hint">جایگاه تصویر دستگاه را انتخاب کنید.</p>
+      <p className="machine-photos-hint">{hint}</p>
       <input
         ref={fileInput}
         type="file"

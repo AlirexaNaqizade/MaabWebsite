@@ -1,15 +1,15 @@
-import { useRef, useState } from 'react'
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
 import { Icon } from '@/shared/components/Icon'
-import { getUsageRatio, sampleMaterials } from '../materialCardDraft'
-import type { MaterialCardDraft } from '../materialCardDraft'
+import { getUsageRatio } from '../materialCardDraft'
+import type { MaterialCardFields } from '../materialCardDraft'
+import type { MaterialsDraft } from '../useMaterialsDraft'
 import './materials-card.css'
 
 const pageNumberFormat = new Intl.NumberFormat('fa-IR')
 const percentFormat = new Intl.NumberFormat('fa-IR', { style: 'percent' })
 
 interface MaterialFieldProps {
-  field: keyof Omit<MaterialCardDraft, 'id'>
+  field: keyof MaterialCardFields
   label: string
   icon?: ComponentProps<typeof Icon>['name']
   variant?: 'accent' | 'outlined'
@@ -28,31 +28,12 @@ function MaterialField({ field, label, icon, variant, children }: MaterialFieldP
   )
 }
 
-export function MaterialsCard() {
-  const [materials, setMaterials] = useState(sampleMaterials)
-  const [pageIndex, setPageIndex] = useState(0)
-  const nextId = useRef(sampleMaterials.length + 1)
-  const material = materials[pageIndex]
+export function MaterialsCard({ draft }: { draft: MaterialsDraft }) {
+  const { material, pageIndex, total, photoUpload, addMaterial, deleteMaterial, updateMaterial, setPageIndex } = draft
   const pageNumber = pageNumberFormat.format(pageIndex + 1)
-  const totalPages = pageNumberFormat.format(materials.length)
+  const totalPages = pageNumberFormat.format(total)
   const usageRatio = material ? getUsageRatio(material) : 0
-
-  function addMaterial() {
-    const id = nextId.current++
-    setMaterials(current => [...current, {
-      id, type: '', arrivalTime: '', unit: '', receivedQuantity: '', usedQuantity: '', location: '',
-    }])
-    setPageIndex(materials.length)
-  }
-
-  function deleteMaterial() {
-    setMaterials(current => current.filter(item => item.id !== material.id))
-    setPageIndex(Math.max(0, Math.min(pageIndex, materials.length - 2)))
-  }
-
-  function updateMaterial(field: MaterialFieldProps['field'], value: string) {
-    setMaterials(current => current.map(item => item.id === material.id ? { ...item, [field]: value } : item))
-  }
+  const deleteDisabled = photoUpload?.status === 'uploading' && photoUpload.materialId === material?.id
 
   return (
     <section className="materials-card" aria-labelledby="materials-card-heading">
@@ -75,12 +56,13 @@ export function MaterialsCard() {
               <span role="status" aria-label={`مصالح ${pageNumber} از ${totalPages}`}>
                 {pageNumber} / {totalPages}
               </span>
-              <button className="materials-card-delete" type="button" aria-label="حذف مصالح" onClick={deleteMaterial}>
+              <button className="materials-card-delete" type="button" aria-label="حذف مصالح"
+                disabled={deleteDisabled} onClick={deleteMaterial}>
                 <Icon name="trash" />
               </button>
             </div>
             <button className="materials-card-arrow" type="button" aria-label="مصالح بعدی"
-              disabled={pageIndex === materials.length - 1} onClick={() => setPageIndex(pageIndex + 1)}>
+              disabled={pageIndex === total - 1} onClick={() => setPageIndex(pageIndex + 1)}>
               <Icon name="chevronLeft" />
             </button>
           </div>
