@@ -27,7 +27,6 @@ function isProjectDay(value: unknown): value is Omit<ProjectDay, 'weathersData'>
     && 'id' in value && typeof value.id === 'string' && value.id.length > 0
     && 'projectId' in value && typeof value.projectId === 'string'
     && 'date' in value && typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value.date)
-    && 'equipments' in value && Array.isArray(value.equipments)
     && 'materials' in value && Array.isArray(value.materials)
     && 'events' in value && Array.isArray(value.events)
     && 'requests' in value && Array.isArray(value.requests)

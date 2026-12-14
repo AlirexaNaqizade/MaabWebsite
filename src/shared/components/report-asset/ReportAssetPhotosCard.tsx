@@ -1,30 +1,32 @@
 import { useRef } from 'react'
 import { Icon } from '@/shared/components/Icon'
-import type { MachineDraft } from './machineDraft'
-import type { MachinesDraft } from './useMachinesDraft'
+import type { ReportAssetItem } from './reportAssetDraft'
 import './machine-card.css'
 
 const slots = ['Pic-1', 'Pic-2']
 const photoCountFormat = new Intl.NumberFormat('fa-IR')
 
-interface MachinePhotosCardProps {
-  machine: MachineDraft | undefined
-  upload: MachinesDraft['uploadMachinePhoto']
-  isUploading: boolean
-  isSaving: boolean
-  uploadFailed: boolean
+interface ReportAssetPhotosCardProps {
+  title: string
+  item: ReportAssetItem | undefined
+  onPhotoSelect: (id: string, slotIndex: number, file: File) => void | Promise<void>
+  isUploading?: boolean
+  isBusy?: boolean
+  uploadFailed?: boolean
 }
 
-export function MachinePhotosCard({ machine, upload, isUploading, isSaving, uploadFailed }: MachinePhotosCardProps) {
+export function ReportAssetPhotosCard({
+  title, item, onPhotoSelect, isUploading, isBusy, uploadFailed,
+}: ReportAssetPhotosCardProps) {
   const fileInput = useRef<HTMLInputElement>(null)
   const selectedSlot = useRef(0)
-  const photoCount = photoCountFormat.format(machine?.images.slice(0, slots.length).filter(Boolean).length ?? 0)
+  const photoCount = photoCountFormat.format(item?.images.slice(0, slots.length).filter(Boolean).length ?? 0)
   const slotCount = photoCountFormat.format(slots.length)
 
   return (
     <section className="machine-card machine-photos-card" aria-labelledby="machine-photos-heading">
       <header className="machine-photos-header">
-        <h2 id="machine-photos-heading">تصاویر ماشین‌آلات کارگاه</h2>
+        <h2 id="machine-photos-heading">{title}</h2>
         <span aria-label={`${photoCount} تصویر از ${slotCount} تصویر`}>{photoCount} / {slotCount}</span>
       </header>
 
@@ -37,19 +39,19 @@ export function MachinePhotosCard({ machine, upload, isUploading, isSaving, uplo
         onChange={event => {
           const file = event.currentTarget.files?.[0]
           event.currentTarget.value = ''
-          if (file && machine) void upload(machine.id, selectedSlot.current, file)
+          if (file && item) void onPhotoSelect(item.id, selectedSlot.current, file)
         }}
       />
 
       <div className="machine-photos-slots">
         {slots.map((slot, index) => {
-          const image = machine?.images[index]
+          const image = item?.images[index]
           return (
             <button
               className="machine-photo-slot"
               type="button"
               key={slot}
-              disabled={!machine || isUploading || isSaving}
+              disabled={!item || isUploading || isBusy}
               onClick={() => {
                 selectedSlot.current = index
                 fileInput.current?.click()

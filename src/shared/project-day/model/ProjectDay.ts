@@ -1,4 +1,3 @@
-import type { Equipment } from './Equipment'
 import type { EventRecord } from './EventRecord'
 import type { Material } from './Material'
 import type { RequestRecord } from './RequestRecord'
@@ -9,7 +8,6 @@ export interface ProjectDay {
   projectId: string
   date: string
   weathersData: WeatherData | null
-  equipments: Equipment[]
   materials: Material[]
   events: EventRecord[]
   requests: RequestRecord[]

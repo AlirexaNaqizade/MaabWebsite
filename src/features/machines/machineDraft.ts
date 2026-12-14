@@ -1,30 +1,20 @@
-import type { ImageRef } from '@/shared/project-day/model/ImageRef'
+import { assetStatus, hasReportAssetContent, readAssetRuntime } from '@/shared/components/report-asset/reportAssetDraft'
+import type { AssetStatus, ReportAssetItem } from '@/shared/components/report-asset/reportAssetDraft'
 
-export const machineStatus = { active: 0, idle: 1, broken: 2 } as const
-type MachineStatus = typeof machineStatus[keyof typeof machineStatus]
+export const machineStatus = assetStatus
 
 export interface DayMachine {
   id: string
   name: string
   operatorName: string
-  status: MachineStatus
+  status: AssetStatus
   workDurationInSecond: number
   location: string | null
   description: string
-  images: (ImageRef | null)[]
+  images: ReportAssetItem['images']
 }
 
-export interface MachineDraft {
-  id: string
-  name: string
-  operatorName: string
-  status: MachineStatus
-  hours: string
-  minutes: string
-  location: string
-  description: string
-  images: DayMachine['images']
-}
+export type MachineDraft = ReportAssetItem
 
 export function createMachineDraft(machine?: DayMachine): MachineDraft {
   const seconds = machine?.workDurationInSecond ?? 0
@@ -42,23 +32,11 @@ export function createMachineDraft(machine?: DayMachine): MachineDraft {
   }
 }
 
-function readRuntimePart(value: string) {
-  const digits = value.trim().replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 0xf))
-  return /^\d*$/.test(digits) ? Number(digits) : NaN
-}
-
 export function machineUpdate(draft: MachineDraft, original?: DayMachine, retry = false): DayMachine | undefined {
   const { id, name, operatorName, status, hours, minutes, location, description, images } = draft
-  if (!original && !images.some(Boolean) && status === machineStatus.active
-    && ![name, operatorName, hours, minutes, location, description].some(value => value.trim())) return
-
-  const hourCount = readRuntimePart(hours)
-  const minuteCount = readRuntimePart(minutes)
-  const enteredSeconds = hourCount * 3600 + minuteCount * 60
+  if (!original && !hasReportAssetContent(draft)) return
   if (!name.trim()) throw new Error('نام دستگاه را وارد کنید.')
-  if (!Number.isSafeInteger(enteredSeconds) || minuteCount >= 60) {
-    throw new Error('ساعت کارکرد را با عدد صحیح و دقیقه را از ۰ تا ۵۹ وارد کنید.')
-  }
+  const enteredSeconds = readAssetRuntime(hours, minutes)
 
   // Keep seconds from the server when the displayed hours and minutes are unchanged.
   const originalSeconds = original?.workDurationInSecond ?? 0

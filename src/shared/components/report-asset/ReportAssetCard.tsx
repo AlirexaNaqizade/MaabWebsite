@@ -1,28 +1,40 @@
 import { Icon } from '@/shared/components/Icon'
-import { machineStatus } from './machineDraft'
-import type { MachinesDraft } from './useMachinesDraft'
+import type { ComponentProps } from 'react'
+import { assetStatus } from './reportAssetDraft'
+import type { ReportAssetItem, ReportAssetFields } from './reportAssetDraft'
 import './machine-card.css'
 
 const pageNumberFormat = new Intl.NumberFormat('fa-IR')
 
-type MachineCardProps = Pick<MachinesDraft,
-  'machines' | 'pageIndex' | 'addMachine' | 'deleteMachine' | 'changePage' | 'updateMachine' | 'isSaving' | 'isDeleting' | 'photoUpload'>
+interface ReportAssetCardProps {
+  title: string
+  icon: ComponentProps<typeof Icon>['name']
+  tag: string
+  item: ReportAssetItem | undefined
+  pageIndex: number
+  total: number
+  onAdd: () => void
+  onDelete: () => void | Promise<void>
+  onPageChange: (offset: number) => void
+  onUpdate: (changes: Partial<ReportAssetFields>) => void
+  isBusy?: boolean
+  deleteDisabled?: boolean
+}
 
-export function MachineCard({
-  machines, pageIndex, addMachine, deleteMachine, changePage, updateMachine, isSaving, isDeleting, photoUpload,
-}: MachineCardProps) {
-  const machine = machines[pageIndex]
+export function ReportAssetCard({
+  title, icon, tag, item, pageIndex, total, onAdd, onDelete, onPageChange, onUpdate, isBusy, deleteDisabled,
+}: ReportAssetCardProps) {
   const pageNumber = pageNumberFormat.format(pageIndex + 1)
-  const totalPages = pageNumberFormat.format(machines.length)
+  const totalPages = pageNumberFormat.format(total)
 
-  if (!machine) return null
+  if (!item) return null
 
   return (
-    <section className="machine-card" aria-labelledby="machine-card-heading" inert={isSaving || isDeleting}>
+    <section className="machine-card" aria-labelledby="machine-card-heading" inert={isBusy}>
       <header className="machine-card-header">
-        <h2 id="machine-card-heading"><Icon name="truck" /> ماشین‌آلات</h2>
-        <bdi className="machine-card-tag" dir="ltr">Machine-{pageIndex + 1}</bdi>
-        <button className="machine-card-add" type="button" onClick={addMachine}>
+        <h2 id="machine-card-heading"><Icon name={icon} /> {title}</h2>
+        <bdi className="machine-card-tag" dir="ltr">{tag}-{pageIndex + 1}</bdi>
+        <button className="machine-card-add" type="button" onClick={onAdd}>
           <Icon name="plus" /> افزودن
         </button>
       </header>
@@ -33,7 +45,7 @@ export function MachineCard({
           type="button"
           aria-label="دستگاه قبلی"
           disabled={pageIndex === 0}
-          onClick={() => changePage(-1)}
+          onClick={() => onPageChange(-1)}
         >
           <Icon name="chevronRight" />
         </button>
@@ -45,8 +57,8 @@ export function MachineCard({
             className="machine-card-delete"
             type="button"
             aria-label="حذف دستگاه"
-            disabled={isDeleting || (photoUpload?.status === 'uploading' && photoUpload.machineId === machine.id)}
-            onClick={() => void deleteMachine()}
+            disabled={deleteDisabled}
+            onClick={() => void onDelete()}
           >
             <Icon name="trash" />
           </button>
@@ -55,8 +67,8 @@ export function MachineCard({
           className="machine-card-arrow"
           type="button"
           aria-label="دستگاه بعدی"
-          disabled={pageIndex === machines.length - 1}
-          onClick={() => changePage(1)}
+          disabled={pageIndex === total - 1}
+          onClick={() => onPageChange(1)}
         >
           <Icon name="chevronLeft" />
         </button>
@@ -66,15 +78,15 @@ export function MachineCard({
         <div className="machine-card-field machine-card-field--name">
           <dt>
             <label htmlFor="machine-name">نام دستگاه</label>
-            <Icon name="truck" />
+            <Icon name={icon} />
           </dt>
           <dd>
             <input
               id="machine-name"
               type="text"
               placeholder="نام دستگاه را وارد کنید"
-              value={machine.name}
-              onChange={event => updateMachine({ name: event.target.value })}
+              value={item.name}
+              onChange={event => onUpdate({ name: event.target.value })}
             />
           </dd>
         </div>
@@ -88,8 +100,8 @@ export function MachineCard({
               id="machine-operator-name"
               type="text"
               placeholder="نام اپراتور را وارد کنید"
-              value={machine.operatorName}
-              onChange={event => updateMachine({ operatorName: event.target.value })}
+              value={item.operatorName}
+              onChange={event => onUpdate({ operatorName: event.target.value })}
             />
           </dd>
         </div>
@@ -101,8 +113,8 @@ export function MachineCard({
           <button
             className="machine-card-status-option"
             type="button"
-            aria-pressed={machine.status === machineStatus.active}
-            onClick={() => updateMachine({ status: machineStatus.active })}
+            aria-pressed={item.status === assetStatus.active}
+            onClick={() => onUpdate({ status: assetStatus.active })}
           >
             <Icon name="circleCheck" /> فعال
           </button>
@@ -110,8 +122,8 @@ export function MachineCard({
             className="machine-card-status-option"
             type="button"
             data-status="idle"
-            aria-pressed={machine.status === machineStatus.idle}
-            onClick={() => updateMachine({ status: machineStatus.idle })}
+            aria-pressed={item.status === assetStatus.idle}
+            onClick={() => onUpdate({ status: assetStatus.idle })}
           >
             <Icon name="circlePause" /> غیرفعال
           </button>
@@ -119,8 +131,8 @@ export function MachineCard({
             className="machine-card-status-option"
             type="button"
             data-status="broken"
-            aria-pressed={machine.status === machineStatus.broken}
-            onClick={() => updateMachine({ status: machineStatus.broken })}
+            aria-pressed={item.status === assetStatus.broken}
+            onClick={() => onUpdate({ status: assetStatus.broken })}
           >
             <Icon name="triangleAlert" /> خراب
           </button>
@@ -137,8 +149,8 @@ export function MachineCard({
                 id="machine-runtime-hours"
                 type="text"
                 inputMode="numeric"
-                value={machine.hours}
-                onChange={event => updateMachine({ hours: event.target.value })}
+                value={item.hours}
+                onChange={event => onUpdate({ hours: event.target.value })}
               />
             </dd>
           </div>
@@ -149,8 +161,8 @@ export function MachineCard({
                 id="machine-runtime-minutes"
                 type="text"
                 inputMode="numeric"
-                value={machine.minutes}
-                onChange={event => updateMachine({ minutes: event.target.value })}
+                value={item.minutes}
+                onChange={event => onUpdate({ minutes: event.target.value })}
               />
             </dd>
           </div>
@@ -168,8 +180,8 @@ export function MachineCard({
               id="machine-location"
               type="text"
               placeholder="محل استقرار دستگاه را وارد کنید"
-              value={machine.location}
-              onChange={event => updateMachine({ location: event.target.value })}
+              value={item.location}
+              onChange={event => onUpdate({ location: event.target.value })}
             />
           </dd>
         </div>
@@ -183,8 +195,8 @@ export function MachineCard({
               id="machine-description"
               rows={3}
               placeholder="نحوه استفاده از دستگاه را بنویسید…"
-              value={machine.description}
-              onChange={event => updateMachine({ description: event.target.value })}
+              value={item.description}
+              onChange={event => onUpdate({ description: event.target.value })}
             />
           </dd>
         </div>

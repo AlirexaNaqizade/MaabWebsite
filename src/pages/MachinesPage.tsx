@@ -1,7 +1,8 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { MachineCard, MachinePhotosCard } from '@/features/machines'
 import type { MachinesDraft } from '@/features/machines'
 import { ReportStepIndicator } from '@/shared/components/ReportStepIndicator'
+import { ReportAssetCard } from '@/shared/components/report-asset/ReportAssetCard'
+import { ReportAssetPhotosCard } from '@/shared/components/report-asset/ReportAssetPhotosCard'
 
 export function MachinesPage({ draft }: { draft: MachinesDraft }) {
   const { state: reportState } = useLocation()
@@ -13,7 +14,7 @@ export function MachinesPage({ draft }: { draft: MachinesDraft }) {
 
   async function handleNext() {
     if (await draft.saveChanges()) {
-      void navigate('/project-review', { state: reportState })
+      void navigate('/equipment', { state: reportState })
     }
   }
 
@@ -29,13 +30,27 @@ export function MachinesPage({ draft }: { draft: MachinesDraft }) {
           <button className="activities-stage-link" type="button" onClick={draft.retryLoad}>تلاش دوباره</button>
         </div>
       )}
-      <MachineCard {...draft} />
-      <MachinePhotosCard
+      <ReportAssetCard
+        title="ماشین‌آلات"
+        icon="truck"
+        tag="Machine"
+        item={machine}
+        pageIndex={draft.pageIndex}
+        total={draft.machines.length}
+        onAdd={draft.addMachine}
+        onDelete={draft.deleteMachine}
+        onPageChange={draft.changePage}
+        onUpdate={draft.updateMachine}
+        isBusy={isBusy}
+        deleteDisabled={isDeleting || (photoUpload?.status === 'uploading' && photoUpload.machineId === machine?.id)}
+      />
+      <ReportAssetPhotosCard
         key={machine?.id}
-        machine={machine}
-        upload={draft.uploadMachinePhoto}
+        title="تصاویر ماشین‌آلات کارگاه"
+        item={machine}
+        onPhotoSelect={draft.uploadMachinePhoto}
         isUploading={isUploadingPhoto}
-        isSaving={isBusy}
+        isBusy={isBusy}
         uploadFailed={photoUpload?.status === 'failed' && photoUpload.machineId === machine?.id}
       />
       {isDeleting && <p role="status">در حال حذف دستگاه…</p>}
