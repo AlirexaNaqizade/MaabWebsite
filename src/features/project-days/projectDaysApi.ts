@@ -1,3 +1,4 @@
+import { reportFetch } from '@/shared/api/reportFetch'
 import { readProjectDay } from '@/shared/project-day'
 import type { DayTaskItem, DayWorker, ProjectDay } from '@/shared/project-day'
 import type { EventRecord } from '@/shared/project-day/model/EventRecord'
@@ -104,7 +105,7 @@ function readDayWithDetails(value: unknown): ProjectDayWithDetails {
 
 export async function getProjectDaysWithDetails(signal: AbortSignal): Promise<ProjectDayWithDetails[]> {
   const query = new URLSearchParams({ projectId })
-  const response = await fetch(`/api/ProjectDays/GetProjectDaysWithDetails?${query}`, { signal })
+  const response = await reportFetch(`/api/ProjectDays/GetProjectDaysWithDetails?${query}`, { signal })
   if (!response.ok) throw new Error('Failed to load project day details')
 
   const result: unknown = await response.json()

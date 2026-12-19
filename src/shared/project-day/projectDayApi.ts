@@ -1,3 +1,4 @@
+import { reportFetch } from '@/shared/api/reportFetch'
 import { projectId } from '@/shared/projectConfig'
 import { weatherOptions } from './weatherOptions'
 import type { CreateProjectDayRequest } from './model/CreateProjectDayRequest'
@@ -37,7 +38,7 @@ function isProjectDay(value: unknown): value is Omit<ProjectDay, 'weathersData'>
 export async function getLastProjectDay(): Promise<ProjectDay | null> {
   const query = new URLSearchParams({ projectId })
   const loadError = 'دریافت آخرین گزارش روزانه انجام نشد. دوباره تلاش کنید.'
-  const response = await fetch(`/api/ProjectDays/GetLastProjectDay?${query}`).catch(() => {
+  const response = await reportFetch(`/api/ProjectDays/GetLastProjectDay?${query}`).catch(() => {
     throw new Error(loadError)
   })
 
@@ -59,7 +60,7 @@ export async function createProjectDay({ weather, temperature, windSpeed }: Weat
     weathersData: { weather, temperature, windSpeed },
   }
   const saveError = 'ذخیره گزارش روزانه انجام نشد. دوباره تلاش کنید.'
-  const response = await fetch('/api/ProjectDays/CreateProjectDay', {
+  const response = await reportFetch('/api/ProjectDays/CreateProjectDay', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -79,7 +80,7 @@ export async function createProjectDay({ weather, temperature, windSpeed }: Weat
 
 export async function updateDayWeather(id: string, weatherData: WeatherData): Promise<void> {
   const saveError = 'ذخیره وضعیت آب‌وهوا انجام نشد. دوباره تلاش کنید.'
-  const response = await fetch(`/api/ProjectDays/${encodeURIComponent(id)}/weather`, {
+  const response = await reportFetch(`/api/ProjectDays/${encodeURIComponent(id)}/weather`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(weatherData),

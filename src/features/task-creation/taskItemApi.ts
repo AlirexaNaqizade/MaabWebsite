@@ -1,3 +1,4 @@
+import { reportFetch } from '@/shared/api/reportFetch'
 import { projectId } from '@/shared/projectConfig'
 
 interface CreateTaskItemInput {
@@ -9,7 +10,7 @@ interface CreateTaskItemInput {
 }
 
 export async function createTaskItem(input: CreateTaskItemInput): Promise<void> {
-  const response = await fetch('/api/Task/CreateTaskItem', {
+  const response = await reportFetch('/api/Task/CreateTaskItem', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

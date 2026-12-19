@@ -1,3 +1,4 @@
+import { reportFetch } from '@/shared/api/reportFetch'
 import { projectId } from '@/shared/projectConfig'
 import type { DayWorker } from '@/shared/project-day'
 
@@ -25,7 +26,7 @@ export function isDayWorker(value: unknown): value is DayWorker {
 
 export async function getDayWorkers(dayId: string, signal: AbortSignal): Promise<DayWorker[]> {
   const query = new URLSearchParams({ dayId })
-  const response = await fetch(`/api/ProjectDays/GetDayWorkers?${query}`, { signal })
+  const response = await reportFetch(`/api/ProjectDays/GetDayWorkers?${query}`, { signal })
   if (!response.ok) throw new Error('Failed to load day workers')
 
   const workers: unknown = await response.json()
@@ -36,7 +37,7 @@ export async function getDayWorkers(dayId: string, signal: AbortSignal): Promise
 }
 
 export async function addDayWorkers(dayId: string, dayWorkers: readonly DayWorker[]): Promise<void> {
-  const response = await fetch('/api/ProjectDays/AddWorkers', {
+  const response = await reportFetch('/api/ProjectDays/AddWorkers', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id: dayId, dayWorkers }),
@@ -46,12 +47,12 @@ export async function addDayWorkers(dayId: string, dayWorkers: readonly DayWorke
 
 export async function deleteDayWorkerByCode(dayId: string, code: string): Promise<void> {
   const query = new URLSearchParams({ dayId, code })
-  const response = await fetch(`/api/ProjectDays/DeleteDayWorkerByCode?${query}`, { method: 'DELETE' })
+  const response = await reportFetch(`/api/ProjectDays/DeleteDayWorkerByCode?${query}`, { method: 'DELETE' })
   if (!response.ok) throw new Error('Day worker deletion failed')
 }
 
 export async function createWorkerAndAddToProject(worker: WorkerInput): Promise<WorkerIdentity> {
-  const response = await fetch('/api/Worker/CreateWorkerAndAddToProject', {
+  const response = await reportFetch('/api/Worker/CreateWorkerAndAddToProject', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ projectId, worker }),
@@ -73,7 +74,7 @@ export async function createWorkerAndAddToProject(worker: WorkerInput): Promise<
 
 export async function addDayWorker(dayId: string, id: string, worker: WorkerIdentity): Promise<DayWorker> {
   const { name, familyName, code } = worker
-  const response = await fetch('/api/ProjectDays/AddWorker', {
+  const response = await reportFetch('/api/ProjectDays/AddWorker', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

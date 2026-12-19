@@ -1,3 +1,4 @@
+import { reportFetch } from '@/shared/api/reportFetch'
 import { projectId } from '@/shared/projectConfig'
 import type { DayTaskItem } from '@/shared/project-day'
 
@@ -7,7 +8,7 @@ interface AddTasksRequest {
 }
 
 export async function addOrUpdateTasks(request: AddTasksRequest): Promise<void> {
-  const response = await fetch('/api/ProjectDays/AddOrUpdateTasks', {
+  const response = await reportFetch('/api/ProjectDays/AddOrUpdateTasks', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request),
@@ -37,7 +38,7 @@ function isProjectTask(value: unknown): value is ProjectTask {
 
 export async function getProjectIncompleteTasks(signal: AbortSignal): Promise<ProjectTask[]> {
   const query = new URLSearchParams({ projectId })
-  const response = await fetch(`/api/Task/GetProjectIncompleteTasks?${query}`, { signal })
+  const response = await reportFetch(`/api/Task/GetProjectIncompleteTasks?${query}`, { signal })
   if (!response.ok) throw new Error('Failed to load incomplete project tasks')
 
   const tasks: unknown = await response.json()

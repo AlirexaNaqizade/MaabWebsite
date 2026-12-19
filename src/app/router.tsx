@@ -1,14 +1,16 @@
-import { useState } from 'react'
-import { Route, Routes, useLocation, useMatch } from 'react-router-dom'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom'
 import { useActivitiesDraft } from '@/features/activities'
 import { useEquipmentDraft } from '@/features/equipment'
 import { useMachinesDraft } from '@/features/machines'
-import { defaultWeather } from '@/shared/project-day'
+import { getOfficerSession, subscribeToOfficerSession } from '@/shared/api/officerSession'
+import { defaultWeather, loadLastProjectDay } from '@/shared/project-day'
 import type { ProjectIntroductionDraft } from '@/features/project-introduction'
 import { ActivitiesPage } from '@/pages/ActivitiesPage'
 import { CreateTaskItemPage } from '@/pages/CreateTaskItemPage'
 import { CreateWorkerPage } from '@/pages/CreateWorkerPage'
 import { EquipmentPage } from '@/pages/EquipmentPage'
+import { LoginPage } from '@/pages/LoginPage'
 import { MachinesPage } from '@/pages/MachinesPage'
 import { MaterialsPage } from '@/pages/MaterialsPage'
 import { ProjectDaysPage } from '@/pages/ProjectDaysPage'
@@ -17,7 +19,19 @@ import { ProjectReviewPage } from '@/pages/ProjectReviewPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { WorkersPage } from '@/pages/WorkersPage'
 
-export function AppRoutes() {
+export function AppRouter() {
+  const session = useSyncExternalStore(subscribeToOfficerSession, getOfficerSession)
+
+  return (
+    <Routes>
+      <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/*" element={session ? <ReportRoutes /> : <Navigate to="/login" replace />} />
+    </Routes>
+  )
+}
+
+function ReportRoutes() {
   const [introductionDraft, setIntroductionDraft] = useState<ProjectIntroductionDraft>({
     location: '',
     weather: defaultWeather,
@@ -32,6 +46,11 @@ export function AppRoutes() {
   const dayId = typeof projectDayId === 'string' && projectDayId ? projectDayId : undefined
   const machinesDraft = useMachinesDraft(isMachinesPage ? dayId : undefined)
   const equipmentDraft = useEquipmentDraft(isEquipmentPage ? dayId : undefined)
+
+  useEffect(() => {
+    // A failed preload is retried when the form is submitted.
+    void loadLastProjectDay().catch(() => {})
+  }, [])
 
   return (
     <Routes>
@@ -48,7 +67,6 @@ export function AppRoutes() {
       <Route path="/materials" element={<MaterialsPage />} />
       <Route path="/project-review" element={<ProjectReviewPage />} />
       <Route path="/project-days" element={<ProjectDaysPage />} />
-      <Route path="/register" element={<RegisterPage />} />
     </Routes>
   )
 }

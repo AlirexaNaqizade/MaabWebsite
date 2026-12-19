@@ -1,19 +1,42 @@
+import { getOfficerSession } from '@/shared/api/officerSession'
 import { createProjectDay, getLastProjectDay, updateDayWeather } from './projectDayApi'
 import type { WeatherData } from './model/WeatherData'
 
 const projectDateFormatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tehran' })
-let lastProjectDay: ReturnType<typeof getLastProjectDay> | undefined
+interface ProjectDayCache {
+  day?: ReturnType<typeof getLastProjectDay>
+}
 
-export function loadLastProjectDay() {
-  lastProjectDay ??= getLastProjectDay().catch((error: unknown) => {
-    lastProjectDay = undefined
+const caches = new WeakMap<NonNullable<ReturnType<typeof getOfficerSession>>, ProjectDayCache>()
+
+function getCache() {
+  const session = getOfficerSession()
+  if (!session) throw new Error('Officer sign-in required')
+
+  const cached = caches.get(session)
+  if (cached) return cached
+
+  const cache: ProjectDayCache = {}
+  caches.set(session, cache)
+  return cache
+}
+
+function loadCachedDay(cache: ProjectDayCache) {
+  cache.day ??= getLastProjectDay().catch((error: unknown) => {
+    cache.day = undefined
     throw error
   })
-  return lastProjectDay
+  return cache.day
+}
+
+export async function loadLastProjectDay() {
+  return loadCachedDay(getCache())
 }
 
 export async function saveTodayProjectDay(data: WeatherData) {
-  const cachedDay = await loadLastProjectDay()
+  const cache = getCache()
+  const cachedDay = await loadCachedDay(cache)
+  if (cache !== getCache()) throw new Error('Officer session changed')
   // The backend writes the project's local wall-clock date into ProjectDay.Date.
   if (cachedDay?.date.slice(0, 10) === projectDateFormatter.format(new Date())) {
     const { weather, temperature, windSpeed } = data
@@ -24,7 +47,7 @@ export async function saveTodayProjectDay(data: WeatherData) {
       const weathersData = { weather, temperature, windSpeed }
       await updateDayWeather(cachedDay.id, weathersData)
       const updatedDay = { ...cachedDay, weathersData }
-      lastProjectDay = Promise.resolve(updatedDay)
+      cache.day = Promise.resolve(updatedDay)
       return updatedDay
     }
 
@@ -32,6 +55,6 @@ export async function saveTodayProjectDay(data: WeatherData) {
   }
 
   const createdDay = await createProjectDay(data)
-  lastProjectDay = Promise.resolve(createdDay)
+  cache.day = Promise.resolve(createdDay)
   return createdDay
 }

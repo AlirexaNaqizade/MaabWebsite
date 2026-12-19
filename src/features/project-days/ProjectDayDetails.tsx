@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useReportImageUrl } from '@/shared/api/useReportImageUrl'
 import { Icon } from '@/shared/components/Icon'
 import { weatherOptions } from '@/shared/project-day'
 import type { ImageRef } from '@/shared/project-day/model/ImageRef'
@@ -44,6 +45,15 @@ function Fields({ values }: { values: [string, ReactNode][] }) {
   )
 }
 
+function ReportPhoto({ src, caption, index }: { src: string; caption: string | null; index: number }) {
+  const url = useReportImageUrl(src)
+  return (
+    <a href={url} target="_blank" rel="noreferrer" aria-label={caption || `مشاهده تصویر ${numbers.format(index + 1)}`}>
+      <img src={url} loading="lazy" alt={caption ?? ''} />
+    </a>
+  )
+}
+
 function Photos({ images }: { images: (ImageRef | null)[] | null }) {
   const photos = (images ?? []).flatMap((image) => {
     const url = image?.url.trim() && URL.parse(image.url, window.location.origin)
@@ -57,9 +67,7 @@ function Photos({ images }: { images: (ImageRef | null)[] | null }) {
     <ul className="project-day-photos" aria-label="تصاویر">
       {photos.map(({ url, caption }, index) => (
         <li key={`${url}-${index}`}>
-          <a href={url} target="_blank" rel="noreferrer" aria-label={caption || `مشاهده تصویر ${numbers.format(index + 1)}`}>
-            <img src={url} loading="lazy" alt={caption ?? ''} />
-          </a>
+          <ReportPhoto src={url} caption={caption} index={index} />
         </li>
       ))}
     </ul>

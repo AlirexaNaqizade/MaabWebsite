@@ -1,3 +1,4 @@
+import { reportFetch } from '@/shared/api/reportFetch'
 import { assetStatus } from '@/shared/components/report-asset/reportAssetDraft'
 import type { AssetStatus, ReportAssetItem } from '@/shared/components/report-asset/reportAssetDraft'
 import type { ImageRef } from '@/shared/project-day/model/ImageRef'
@@ -37,7 +38,7 @@ function isDayEquipment(value: unknown): value is DayEquipment {
 
 export async function getDayEquipments(dayId: string, signal: AbortSignal): Promise<DayEquipment[]> {
   const query = new URLSearchParams({ dayId })
-  const response = await fetch(`/api/ProjectDays/GetDayEquipments?${query}`, { signal })
+  const response = await reportFetch(`/api/ProjectDays/GetDayEquipments?${query}`, { signal })
   if (!response.ok) throw new Error('Failed to load day equipment')
 
   const equipment: unknown = await response.json()
@@ -49,7 +50,7 @@ export async function getDayEquipments(dayId: string, signal: AbortSignal): Prom
 
 export async function addDayEquipments(id: string, dayEquipments: DayEquipmentInput[]): Promise<void> {
   const saveError = 'ذخیره تغییرات تجهیزات انجام نشد. دوباره تلاش کنید.'
-  const response = await fetch('/api/ProjectDays/AddDayEquipments', {
+  const response = await reportFetch('/api/ProjectDays/AddDayEquipments', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id, dayEquipments }),
@@ -62,6 +63,6 @@ export async function addDayEquipments(id: string, dayEquipments: DayEquipmentIn
 
 export async function deleteDayEquipment(dayId: string, equipmentId: string): Promise<void> {
   const query = new URLSearchParams({ dayId, equipmentId })
-  const response = await fetch(`/api/Projects/DeleteDayEquipment?${query}`, { method: 'DELETE' })
+  const response = await reportFetch(`/api/Projects/DeleteDayEquipment?${query}`, { method: 'DELETE' })
   if (!response.ok && response.status !== 404) throw new Error('Failed to delete day equipment')
 }

@@ -1,3 +1,4 @@
+import { reportFetch } from '@/shared/api/reportFetch'
 import type { ImageRef } from '@/shared/project-day/model/ImageRef'
 import { machineStatus } from './machineDraft'
 import type { DayMachine } from './machineDraft'
@@ -24,7 +25,7 @@ function isDayMachine(value: unknown): value is DayMachine {
 
 export async function getDayMachines(dayId: string, signal: AbortSignal): Promise<DayMachine[]> {
   const query = new URLSearchParams({ dayId })
-  const response = await fetch(`/api/ProjectDays/GetDayMachines?${query}`, { signal })
+  const response = await reportFetch(`/api/ProjectDays/GetDayMachines?${query}`, { signal })
   if (!response.ok) throw new Error('Failed to load day machines')
 
   const machines: unknown = await response.json()
@@ -35,7 +36,7 @@ export async function getDayMachines(dayId: string, signal: AbortSignal): Promis
 }
 
 export async function addDayMachines(dayId: string, dayMachines: DayMachine[]): Promise<void> {
-  const response = await fetch('/api/ProjectDays/AddMachines', {
+  const response = await reportFetch('/api/ProjectDays/AddMachines', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id: dayId, dayMachines }),
@@ -45,6 +46,6 @@ export async function addDayMachines(dayId: string, dayMachines: DayMachine[]): 
 
 export async function deleteDayMachine(dayId: string, machineId: string): Promise<void> {
   const query = new URLSearchParams({ dayId, machineId })
-  const response = await fetch(`/api/Projects/DeleteMachine?${query}`, { method: 'DELETE' })
+  const response = await reportFetch(`/api/Projects/DeleteMachine?${query}`, { method: 'DELETE' })
   if (!response.ok && response.status !== 404) throw new Error('Failed to delete day machine')
 }

@@ -1,9 +1,10 @@
+import { reportFetch } from './reportFetch'
 export async function uploadImage(file: File): Promise<string> {
   const uploadError = 'بارگذاری تصویر انجام نشد. دوباره تلاش کنید.'
   const body = new FormData()
   body.append('file', file)
 
-  const response = await fetch('/api/uploads/images', { method: 'POST', body }).catch(() => {
+  const response = await reportFetch('/api/uploads/images', { method: 'POST', body }).catch(() => {
     throw new Error(uploadError)
   })
 

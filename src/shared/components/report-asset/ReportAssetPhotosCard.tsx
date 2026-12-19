@@ -1,10 +1,16 @@
 import { useRef } from 'react'
+import { useReportImageUrl } from '@/shared/api/useReportImageUrl'
 import { Icon } from '@/shared/components/Icon'
 import type { ReportAssetItem } from './reportAssetDraft'
 import './machine-card.css'
 
 const slots = ['Pic-1', 'Pic-2']
 const photoCountFormat = new Intl.NumberFormat('fa-IR')
+
+function PhotoPreview({ src }: { src: string }) {
+  const url = useReportImageUrl(src)
+  return <img className="machine-photo-preview" src={url} alt="" />
+}
 
 interface ReportAssetPhotosCardProps {
   title: string
@@ -59,7 +65,7 @@ export function ReportAssetPhotosCard({
               }}
             >
               {image
-                ? <img className="machine-photo-preview" src={image.url} alt="" />
+                ? <PhotoPreview src={image.url} />
                 : <span className="machine-photo-icon"><Icon name="camera" /></span>}
               <bdi dir="ltr">{slot}</bdi>
               <span className="machine-photo-hint">{image ? 'تعویض تصویر' : 'عکاسی / انتخاب'}</span>
