@@ -1,4 +1,4 @@
-export { createProjectDay, getLastProjectDay, updateDayWeather } from './projectDayApi'
+export { createProjectDay, getLastProjectDay, readProjectDay, updateDayWeather } from './projectDayApi'
 export { loadLastProjectDay, saveTodayProjectDay } from './lastProjectDayCache'
 export { defaultWeather, weatherOptions } from './weatherOptions'
 export type { DayTaskItem } from './model/DayTaskItem'

@@ -11,6 +11,7 @@ import { CreateWorkerPage } from '@/pages/CreateWorkerPage'
 import { EquipmentPage } from '@/pages/EquipmentPage'
 import { MachinesPage } from '@/pages/MachinesPage'
 import { MaterialsPage } from '@/pages/MaterialsPage'
+import { ProjectDaysPage } from '@/pages/ProjectDaysPage'
 import { ProjectIntroductionPage } from '@/pages/ProjectIntroductionPage'
 import { ProjectReviewPage } from '@/pages/ProjectReviewPage'
 import { WorkersPage } from '@/pages/WorkersPage'
@@ -45,6 +46,7 @@ export function AppRoutes() {
       <Route path="/equipment" element={<EquipmentPage draft={equipmentDraft} />} />
       <Route path="/materials" element={<MaterialsPage />} />
       <Route path="/project-review" element={<ProjectReviewPage />} />
+      <Route path="/project-days" element={<ProjectDaysPage />} />
     </Routes>
   )
 }

@@ -12,7 +12,7 @@ function isWeatherData(value: unknown): value is WeatherData {
     && Number.isFinite(value.windSpeed) && value.windSpeed >= 0
 }
 
-function readProjectDay(value: unknown): ProjectDay | undefined {
+export function readProjectDay(value: unknown): ProjectDay | undefined {
   if (!isProjectDay(value)) return
 
   const weather = 'weathersData' in value ? value.weathersData : undefined

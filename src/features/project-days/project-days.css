@@ -1,0 +1,201 @@
+.project-page.project-days-page {
+  max-inline-size: 68rem;
+}
+
+.project-days-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-block-end: 1.25rem;
+}
+
+.project-days-page .project-days-header h1 {
+  margin: 0;
+  text-align: start;
+}
+
+.project-days-header a,
+.project-days-entry {
+  color: #087451;
+  font-weight: 700;
+  text-underline-offset: 0.25em;
+}
+
+.project-days-entry {
+  display: block;
+  padding: 0.85rem 1rem;
+  border: 1px solid #d9e7df;
+  border-radius: 0.85rem;
+  background: #fff;
+}
+
+.project-days-layout {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.project-days-list,
+.project-day-section,
+.project-days-message {
+  padding: 1rem;
+  border: 1px solid #e1e6ed;
+  border-radius: 0.9rem;
+  background: #fff;
+}
+
+.project-days-list ul,
+.project-day-records,
+.project-day-photos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-days-list ul {
+  display: grid;
+  gap: 0.4rem;
+  max-block-size: min(65vh, 38rem);
+  overflow-y: auto;
+  padding: 0.2rem;
+}
+
+.project-days-list button,
+.project-days-message button {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #d9e7df;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #254438;
+  font: inherit;
+  cursor: pointer;
+}
+
+.project-days-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  text-align: start;
+}
+
+.project-days-list button:hover,
+.project-days-message button:hover {
+  background: #f0f7f3;
+}
+
+.project-days-list button[aria-pressed='true'] {
+  border-color: #76ae99;
+  background: #e4f3ec;
+  color: #075c41;
+  font-weight: 700;
+}
+
+.project-days-page :is(a, button):focus-visible {
+  outline: 2px solid #087451;
+  outline-offset: 2px;
+}
+
+.project-days-layout h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+.project-day-sections {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.project-day-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.project-day-section h3 .form-icon,
+.project-days-list .form-icon {
+  color: #087451;
+}
+
+.project-day-section h3 span {
+  margin-inline-start: auto;
+  color: #546177;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-day-section h4,
+.project-day-section p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-day-section p {
+  color: #4c5768;
+  white-space: pre-wrap;
+}
+
+.project-day-records,
+.project-day-records > li {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.project-day-records > li {
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid #e1e6ed;
+}
+
+.project-day-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.5rem 0.85rem;
+  margin: 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.project-day-fields dt {
+  color: #4c5768;
+}
+
+.project-day-fields dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.project-day-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.project-day-photos a,
+.project-day-photos img {
+  display: block;
+  border-radius: 0.5rem;
+}
+
+.project-day-photos img {
+  inline-size: 5rem;
+  block-size: 4rem;
+  object-fit: cover;
+}
+
+.project-days-message p {
+  margin-block-start: 0;
+}
+
+@media (max-width: 44rem) {
+  .project-days-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-days-list ul {
+    max-block-size: 12rem;
+  }
+}
