@@ -14,6 +14,7 @@ import { MaterialsPage } from '@/pages/MaterialsPage'
 import { ProjectDaysPage } from '@/pages/ProjectDaysPage'
 import { ProjectIntroductionPage } from '@/pages/ProjectIntroductionPage'
 import { ProjectReviewPage } from '@/pages/ProjectReviewPage'
+import { RegisterPage } from '@/pages/RegisterPage'
 import { WorkersPage } from '@/pages/WorkersPage'
 
 export function AppRoutes() {
@@ -47,6 +48,7 @@ export function AppRoutes() {
       <Route path="/materials" element={<MaterialsPage />} />
       <Route path="/project-review" element={<ProjectReviewPage />} />
       <Route path="/project-days" element={<ProjectDaysPage />} />
+      <Route path="/register" element={<RegisterPage />} />
     </Routes>
   )
 }
