@@ -1,0 +1,80 @@
+body:has(.materials-page) {
+  background: #f4f5f7;
+}
+
+.project-page.materials-page {
+  --inventory-green: #087653;
+  --inventory-line: #dde5e9;
+  --inventory-muted: #526576;
+  --inventory-shadow: 0 5px 20px #18283907;
+  box-sizing: border-box;
+  inline-size: min(100% - 32px, 720px);
+  max-inline-size: none;
+  margin-block: 42px 60px;
+  padding: 0;
+  color: #182839;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+.materials-page h1 {
+  margin-block-end: 24px;
+  font-size: 30px;
+}
+
+.materials-page .report-step-indicator {
+  --step-size: 36px;
+  padding: 17px 20px 13px;
+  border-color: var(--inventory-line);
+  border-radius: 20px;
+  box-shadow: var(--inventory-shadow);
+  color: var(--inventory-muted);
+}
+
+.materials-page .report-step-indicator p {
+  margin-block-end: 10px;
+  padding-inline: 0;
+}
+
+.materials-page .report-step-indicator p,
+.materials-page .report-step-indicator a {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.materials-page .report-step-indicator a {
+  gap: 8px;
+  padding-inline: 4px;
+}
+
+.materials-page .report-step-indicator ol::before {
+  border-color: #d4dde4;
+}
+
+.materials-page .report-step-number {
+  background: #e7edf1;
+  font-weight: 700;
+}
+
+.materials-page .report-step-indicator [aria-current='step'] {
+  color: var(--inventory-green);
+  font-weight: 700;
+}
+
+.materials-page .report-step-indicator [aria-current='step'] .report-step-number {
+  background: var(--inventory-green);
+  box-shadow: 0 0 0 4px #e3f2ec;
+}
+
+@media (max-width: 480px) {
+  .project-page.materials-page {
+    margin-block-start: 24px;
+  }
+
+  .materials-page .report-step-indicator {
+    padding-inline: 8px;
+  }
+
+  .materials-page .report-step-indicator a {
+    font-size: 10px;
+  }
+}
