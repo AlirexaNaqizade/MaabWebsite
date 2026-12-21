@@ -214,6 +214,7 @@ body {
 }
 
 .input-card input,
+.input-card select,
 .input-card textarea {
   display: block;
   box-sizing: border-box;
@@ -314,6 +315,7 @@ body {
   background: #056b4b;
 }
 
+.material-creation-fields,
 .task-creation-fields,
 .worker-creation-fields {
   display: grid;

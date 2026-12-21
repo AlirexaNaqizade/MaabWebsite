@@ -7,6 +7,7 @@ import { getOfficerSession, subscribeToOfficerSession } from '@/shared/api/offic
 import { defaultWeather, loadLastProjectDay } from '@/shared/project-day'
 import type { ProjectIntroductionDraft } from '@/features/project-introduction'
 import { ActivitiesPage } from '@/pages/ActivitiesPage'
+import { CreateMaterialPage } from '@/pages/CreateMaterialPage'
 import { CreateTaskItemPage } from '@/pages/CreateTaskItemPage'
 import { CreateWorkerPage } from '@/pages/CreateWorkerPage'
 import { EquipmentPage } from '@/pages/EquipmentPage'
@@ -21,12 +22,32 @@ import { WorkersPage } from '@/pages/WorkersPage'
 
 export function AppRouter() {
   const session = useSyncExternalStore(subscribeToOfficerSession, getOfficerSession)
+  const location = useLocation()
+  const returnPath: unknown = location.state?.returnPath
+  const canReturn = typeof returnPath === 'string' && /^\/(?![\\/])/.test(returnPath)
 
   return (
     <Routes>
-      <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route
+        path="/login"
+        element={session
+          ? <Navigate to={canReturn ? returnPath : '/'} state={location.state?.returnState} replace />
+          : <LoginPage />}
+      />
       <Route path="/register" element={<RegisterPage />} />
-      <Route path="/*" element={session ? <ReportRoutes /> : <Navigate to="/login" replace />} />
+      <Route
+        path="/*"
+        element={session ? <ReportRoutes /> : (
+          <Navigate
+            to="/login"
+            state={{
+              returnPath: `${location.pathname}${location.search}${location.hash}`,
+              returnState: location.state,
+            }}
+            replace
+          />
+        )}
+      />
     </Routes>
   )
 }
@@ -65,6 +86,7 @@ function ReportRoutes() {
       <Route path="/machines" element={<MachinesPage draft={machinesDraft} />} />
       <Route path="/equipment" element={<EquipmentPage draft={equipmentDraft} />} />
       <Route path="/materials" element={<MaterialsPage />} />
+      <Route path="/materials/new" element={<CreateMaterialPage />} />
       <Route path="/project-review" element={<ProjectReviewPage />} />
       <Route path="/project-days" element={<ProjectDaysPage />} />
     </Routes>
