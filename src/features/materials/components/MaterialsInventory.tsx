@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { readInventory, readPhoto, recordMovement } from '../materialInventory'
+import { getInventory, readMovements, readPhoto, recordMovement } from '../materialInventory'
 import type { MovementMode } from '../materialInventory'
+import type { ProjectMaterial } from '../materialsApi'
 import './materials-inventory.css'
 
 const movementCopy = {
@@ -12,8 +13,8 @@ const movementCopy = {
 
 const numberFormat = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 3 })
 
-export function MaterialsInventory() {
-  const [inventory, setInventory] = useState(readInventory)
+export function MaterialsInventory({ materials }: { materials: ProjectMaterial[] }) {
+  const [movements, setMovements] = useState(readMovements)
   const [mode, setMode] = useState<MovementMode | null>(null)
   const [selected, setSelected] = useState(0)
   const [preview, setPreview] = useState<string>()
@@ -27,7 +28,8 @@ export function MaterialsInventory() {
   const photoRef = useRef<HTMLInputElement>(null)
   const savingRef = useRef(false)
   const adding = mode === 'add'
-  const item = inventory.materials[selected]
+  const inventory = getInventory(materials, movements)
+  const item = inventory[selected]
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -53,7 +55,8 @@ export function MaterialsInventory() {
     const amount = amountRef.current
     const description = descriptionRef.current
     const photo = photoRef.current?.files?.[0]
-    if (savingRef.current || !mode || !amount || !photo) return
+    const material = materials[selected]
+    if (savingRef.current || !mode || !amount || !photo || !material) return
 
     const note = description?.value.trim()
     if (description && !note) {
@@ -69,8 +72,8 @@ export function MaterialsInventory() {
     setError('')
     try {
       const image = await readPhoto(photo)
-      const result = recordMovement({ material: selected, delta, mode, reason: note, image })
-      setInventory(result.inventory)
+      const result = recordMovement(material, { delta, mode, reason: note, image })
+      setMovements(result.movements)
       if (!result.saved) {
         setError('مقدار واردشده را بررسی کنید.')
         return
@@ -91,16 +94,20 @@ export function MaterialsInventory() {
         <header className="inventory-heading">
           <div>
             <h2 id="inventory-title">موجودی مصالح</h2>
-            <p>{numberFormat.format(inventory.materials.length)} نوع مصالح</p>
+            <p>{inventory.length ? `${numberFormat.format(inventory.length)} نوع مصالح` : 'مصالحی برای این پروژه ثبت نشده است.'}</p>
           </div>
-          <button type="button" className="inventory-primary" onClick={() => openMovement('add')}>
-            ＋ افزودن مصالح
-          </button>
+          {inventory.length > 0 && (
+            <button type="button" className="inventory-primary" onClick={() => openMovement('add')}>
+              ＋ افزودن مصالح
+            </button>
+          )}
         </header>
-        <div className="inventory-columns"><span>نام مصالح</span><span>موجودی فعلی</span></div>
+        {inventory.length > 0 && (
+          <div className="inventory-columns"><span>نام مصالح</span><span>موجودی فعلی</span></div>
+        )}
         <div>
-          {inventory.materials.map(({ name, unit, stock }, index) => (
-            <article key={name} className="inventory-row" aria-labelledby={`inventory-material-${index}`}>
+          {inventory.map(({ id, name, unit, stock }, index) => (
+            <article key={id} className="inventory-row" aria-labelledby={`inventory-material-${index}`}>
               <h3 id={`inventory-material-${index}`}>{name}</h3>
               <div className="inventory-quantity"><strong>{numberFormat.format(stock / 1000)}</strong><span>{unit}</span></div>
               <div className="inventory-actions">
@@ -132,7 +139,7 @@ export function MaterialsInventory() {
                 {adding && (
                   <label>مصالح
                     <select ref={selectRef} value={selected} onChange={event => setSelected(Number(event.target.value))}>
-                      {inventory.materials.map(({ name }, index) => <option key={name} value={index}>{name}</option>)}
+                      {inventory.map(({ id, name }, index) => <option key={id} value={index}>{name}</option>)}
                     </select>
                   </label>
                 )}
@@ -143,7 +150,7 @@ export function MaterialsInventory() {
                   <textarea ref={descriptionRef} rows={2} maxLength={500} required
                     onChange={event => event.currentTarget.setCustomValidity('')} />
                 </label>
-                <label>مقدار ({item.unit})
+                <label>مقدار{item.unit && ` (${item.unit})`}
                   <input ref={amountRef} type="number" min="0.001" step="0.001" max={adding ? undefined : item.stock / 1000}
                     inputMode="decimal" required />
                 </label>

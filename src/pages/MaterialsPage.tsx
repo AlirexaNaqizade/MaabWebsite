@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { MaterialsInventory } from '@/features/materials'
+import { MaterialsInventory, useProjectMaterials } from '@/features/materials'
 import { ReportStepIndicator } from '@/shared/components/ReportStepIndicator'
 import '@/styles/materials-page.css'
 
@@ -8,6 +8,7 @@ const materialsTitle = 'مصالح'
 
 export function MaterialsPage() {
   const { state: reportState } = useLocation()
+  const { state, retry } = useProjectMaterials()
 
   useEffect(() => {
     const previousTitle = document.title
@@ -22,7 +23,14 @@ export function MaterialsPage() {
     <main className="project-page materials-page">
       <h1>{materialsTitle}</h1>
       <ReportStepIndicator currentStep="materials" reportState={reportState} isSaving={false} />
-      <MaterialsInventory />
+      {state.status === 'loading' && <p role="status">در حال دریافت مصالح…</p>}
+      {state.status === 'error' && (
+        <div>
+          <p role="alert">دریافت مصالح انجام نشد.</p>
+          <button type="button" className="activities-stage-link" onClick={retry}>تلاش دوباره</button>
+        </div>
+      )}
+      {state.status === 'ready' && <MaterialsInventory materials={state.materials} />}
       <nav className="activities-stage-navigation" aria-label="مراحل گزارش روزانه">
         <Link className="activities-stage-link" to="/equipment" state={reportState}>
           <span className="activities-stage-chevron" aria-hidden="true" />

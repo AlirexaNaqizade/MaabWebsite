@@ -1,11 +1,8 @@
-interface InventoryMaterial {
-  name: string
-  unit: string
-  stock: number
-}
+import { projectId } from '@/shared/projectConfig'
+import type { ProjectMaterial } from './materialsApi'
 
 interface InventoryMovement {
-  material: number
+  materialId: string
   delta: number
   mode?: MovementMode
   reason?: string
@@ -15,32 +12,12 @@ interface InventoryMovement {
 
 export type MovementMode = 'add' | 'consume' | 'outgoing'
 
-interface Inventory {
-  materials: InventoryMaterial[]
-  movements: InventoryMovement[]
-}
-
-const storageKey = 'maab-material-inventory-v1'
-const initialInventory: Inventory = {
-  materials: [
-    { name: 'بتن آماده عیار ۳۵۰ (میکسر)', unit: 'متر مکعب', stock: 54000 },
-    { name: 'میلگرد آجدار', unit: 'کیلوگرم', stock: 1240000 },
-    { name: 'سیمان تیپ ۲', unit: 'کیسه', stock: 86000 },
-  ],
-  movements: [],
-}
-
-function isMaterial(value: unknown): value is InventoryMaterial {
-  return typeof value === 'object' && value !== null
-    && 'name' in value && typeof value.name === 'string'
-    && 'unit' in value && typeof value.unit === 'string'
-    && 'stock' in value && typeof value.stock === 'number'
-    && Number.isSafeInteger(value.stock) && value.stock >= 0
-}
+const storageKey = `maab-material-movements:${projectId}`
+const materialUnits = ['متر مکعب', 'کیلوگرم', 'کیسه']
 
 function isMovement(value: unknown): value is InventoryMovement {
   return typeof value === 'object' && value !== null
-    && 'material' in value && Number.isSafeInteger(value.material)
+    && 'materialId' in value && typeof value.materialId === 'string'
     && 'delta' in value && Number.isSafeInteger(value.delta)
     && (!('mode' in value) || value.mode === 'add' || value.mode === 'consume' || value.mode === 'outgoing')
     && (!('reason' in value) || typeof value.reason === 'string')
@@ -48,35 +25,42 @@ function isMovement(value: unknown): value is InventoryMovement {
     && 'date' in value && typeof value.date === 'string'
 }
 
-export function readInventory(): Inventory {
+export function readMovements(): InventoryMovement[] {
   try {
     const saved = localStorage.getItem(storageKey)
     const value: unknown = saved && JSON.parse(saved)
-    if (typeof value === 'object' && value !== null
-      && 'materials' in value && Array.isArray(value.materials) && value.materials.length > 0
-      && value.materials.every(isMaterial)
-      && 'movements' in value && Array.isArray(value.movements) && value.movements.every(isMovement)) {
-      return { materials: value.materials, movements: value.movements }
-    }
+    if (Array.isArray(value) && value.every(isMovement)) return value
   } catch {
-    // Use the starting stock if saved inventory is unavailable.
+    // The fetched stock is still available if browser storage cannot be read.
   }
-  return initialInventory
+  return []
 }
 
-export function recordMovement(movement: Omit<InventoryMovement, 'date'>) {
-  const inventory = readInventory()
-  const stock = inventory.materials[movement.material]?.stock + movement.delta
-  if (!Number.isSafeInteger(movement.delta) || movement.delta === 0 || !Number.isSafeInteger(stock) || stock < 0) {
-    return { inventory, saved: false }
+export function getInventory(materials: ProjectMaterial[], movements: InventoryMovement[]) {
+  const changes = new Map<string, number>()
+  for (const { materialId, delta } of movements) {
+    changes.set(materialId, (changes.get(materialId) ?? 0) + delta)
   }
 
-  const next: Inventory = {
-    materials: inventory.materials.map((item, index) => index === movement.material ? { ...item, stock } : item),
-    movements: [...inventory.movements, { ...movement, date: new Date().toISOString() }],
+  return materials.map(material => ({
+    id: material.id,
+    name: material.persianName,
+    unit: materialUnits[material.type] ?? '',
+    stock: material.amount * 1000 + (changes.get(material.id) ?? 0),
+  }))
+}
+
+export function recordMovement(material: ProjectMaterial, movement: Omit<InventoryMovement, 'date' | 'materialId'>) {
+  const movements = readMovements()
+  const [item] = getInventory([material], movements)
+  const stock = item.stock + movement.delta
+  if (!Number.isSafeInteger(movement.delta) || movement.delta === 0 || !Number.isFinite(stock) || stock < 0) {
+    return { movements, saved: false }
   }
+
+  const next = [...movements, { ...movement, materialId: material.id, date: new Date().toISOString() }]
   localStorage.setItem(storageKey, JSON.stringify(next))
-  return { inventory: next, saved: true }
+  return { movements: next, saved: true }
 }
 
 export function readPhoto(file: File) {
