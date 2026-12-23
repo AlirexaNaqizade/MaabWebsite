@@ -1,9 +1,15 @@
 import { reportFetch } from '@/shared/api/reportFetch'
 import { projectId } from '@/shared/projectConfig'
 
+export interface MaterialUnit {
+  persianName: string
+  multiplier: number
+}
+
 export interface CreateMaterialRequest {
   type: 0 | 1 | 2
   persianName: string
+  units: MaterialUnit[]
 }
 
 export async function createMaterial(material: CreateMaterialRequest): Promise<void> {

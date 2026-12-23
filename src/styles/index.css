@@ -316,6 +316,7 @@ body {
 }
 
 .material-creation-fields,
+.material-units,
 .task-creation-fields,
 .worker-creation-fields {
   display: grid;
@@ -324,6 +325,36 @@ body {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.material-unit {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid #e6e6ea;
+  border-radius: 0.85rem;
+}
+
+.material-units > legend {
+  margin-block-end: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.material-units button {
+  justify-self: start;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #087c58;
+  font: inherit;
+}
+
+.material-units button:disabled {
+  opacity: 0.55;
 }
 
 .task-creation-dates {
