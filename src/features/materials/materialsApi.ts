@@ -12,6 +12,11 @@ export interface CreateMaterialRequest {
   units: MaterialUnit[]
 }
 
+export interface CreateProjectMaterialRequest extends CreateMaterialRequest {
+  projectId: string
+  amount: number
+}
+
 export async function createMaterial(material: CreateMaterialRequest): Promise<void> {
   const response = await reportFetch('/api/Material/CreateMaterial', {
     method: 'POST',
@@ -20,6 +25,17 @@ export async function createMaterial(material: CreateMaterialRequest): Promise<v
   })
 
   if (!response.ok) throw new Error('Material creation failed')
+}
+
+export async function createProjectMaterial(material: Omit<CreateProjectMaterialRequest, 'projectId'>): Promise<void> {
+  const request: CreateProjectMaterialRequest = { ...material, projectId }
+  const response = await reportFetch('/api/Material/CreateProjectMaterial', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(request),
+  })
+
+  if (!response.ok) throw new Error('Project material creation failed')
 }
 
 export interface ProjectMaterial {

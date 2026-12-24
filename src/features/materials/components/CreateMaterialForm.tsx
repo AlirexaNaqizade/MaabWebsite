@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { InputCard } from '@/shared/components/InputCard'
-import { createMaterial } from '../materialsApi'
+import { createMaterial, createProjectMaterial } from '../materialsApi'
 import type { CreateMaterialRequest, MaterialUnit } from '../materialsApi'
 
 const materialTypes = [
@@ -12,12 +12,13 @@ const materialTypes = [
 
 const maxUnitMultiplier = 3.4028234663852886e38
 
-export function CreateMaterialForm() {
+export function CreateMaterialForm({ scope = 'catalog' }: { scope?: 'catalog' | 'project' }) {
   const submitting = useRef(false)
   const nextUnitId = useRef(0)
   const [unitIds, setUnitIds] = useState<number[]>([])
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const isSaving = status === 'saving'
+  const isProjectMaterial = scope === 'project'
 
   function addUnit() {
     const id = nextUnitId.current++
@@ -33,6 +34,8 @@ export function CreateMaterialForm() {
     const persianName = String(data.get('persianName') ?? '').trim()
     const type = materialTypes.find(option => String(option.value) === data.get('type'))
     if (!persianName || !type) return
+    const amount = Number(data.get('amount') || NaN)
+    if (isProjectMaterial && !Number.isFinite(amount)) return
 
     const units: MaterialUnit[] = []
     for (const id of unitIds) {
@@ -48,7 +51,12 @@ export function CreateMaterialForm() {
     submitting.current = true
     setStatus('saving')
     try {
-      await createMaterial({ persianName, type: type.value, units })
+      const material: CreateMaterialRequest = { persianName, type: type.value, units }
+      if (isProjectMaterial) {
+        await createProjectMaterial({ ...material, amount })
+      } else {
+        await createMaterial(material)
+      }
       form.reset()
       setUnitIds([])
       setStatus('saved')
@@ -72,6 +80,9 @@ export function CreateMaterialForm() {
             </select>
           </span>
         </label>
+        {isProjectMaterial && (
+          <InputCard label="موجودی اولیه" name="amount" type="number" inputMode="decimal" step="any" required />
+        )}
         <fieldset className="material-units">
           <legend>واحدهای مصالح</legend>
           {unitIds.map((id, index) => (

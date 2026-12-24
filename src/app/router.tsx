@@ -8,6 +8,7 @@ import { defaultWeather, loadLastProjectDay } from '@/shared/project-day'
 import type { ProjectIntroductionDraft } from '@/features/project-introduction'
 import { ActivitiesPage } from '@/pages/ActivitiesPage'
 import { CreateMaterialPage } from '@/pages/CreateMaterialPage'
+import { CreateProjectMaterialPage } from '@/pages/CreateProjectMaterialPage'
 import { CreateTaskItemPage } from '@/pages/CreateTaskItemPage'
 import { CreateWorkerPage } from '@/pages/CreateWorkerPage'
 import { EquipmentPage } from '@/pages/EquipmentPage'
@@ -87,6 +88,7 @@ function ReportRoutes() {
       <Route path="/equipment" element={<EquipmentPage draft={equipmentDraft} />} />
       <Route path="/materials" element={<MaterialsPage />} />
       <Route path="/materials/new" element={<CreateMaterialPage />} />
+      <Route path="/project-materials/new" element={<CreateProjectMaterialPage />} />
       <Route path="/project-review" element={<ProjectReviewPage />} />
       <Route path="/project-days" element={<ProjectDaysPage />} />
     </Routes>

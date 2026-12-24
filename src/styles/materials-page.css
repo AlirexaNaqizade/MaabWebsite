@@ -21,6 +21,11 @@ body:has(.materials-page) {
   font-size: 30px;
 }
 
+.materials-page-actions {
+  display: flex;
+  margin-block-end: 1rem;
+}
+
 .materials-page .report-step-indicator {
   --step-size: 36px;
   padding: 17px 20px 13px;

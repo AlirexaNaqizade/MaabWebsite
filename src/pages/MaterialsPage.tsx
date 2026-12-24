@@ -23,6 +23,11 @@ export function MaterialsPage() {
     <main className="project-page materials-page">
       <h1>{materialsTitle}</h1>
       <ReportStepIndicator currentStep="materials" reportState={reportState} isSaving={false} />
+      <div className="materials-page-actions">
+        <Link className="activities-stage-link" to="/project-materials/new" state={reportState}>
+          تعریف مصالح پروژه
+        </Link>
+      </div>
       {state.status === 'loading' && <p role="status">در حال دریافت مصالح…</p>}
       {state.status === 'error' && (
         <div>
