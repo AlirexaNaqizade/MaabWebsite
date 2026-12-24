@@ -45,7 +45,7 @@ export function getInventory(materials: ProjectMaterial[], movements: InventoryM
   return materials.map(material => ({
     id: material.id,
     name: material.persianName,
-    unit: materialUnits[material.type] ?? '',
+    unit: material.units[0]?.persianName ?? materialUnits[material.type] ?? '',
     stock: material.amount * 1000 + (changes.get(material.id) ?? 0),
   }))
 }
