@@ -40,17 +40,29 @@ export async function createProjectMaterial(material: Omit<CreateProjectMaterial
 
 export interface ProjectMaterial {
   id: string
+  projectId: string
   persianName: string
   amount: number
   type: number
+  units: MaterialUnit[]
 }
 
-function isProjectMaterial(value: unknown): value is ProjectMaterial {
+type ProjectMaterialResponse = Omit<ProjectMaterial, 'units'> & { units?: MaterialUnit[] | null }
+
+function isMaterialUnit(value: unknown): value is MaterialUnit {
+  return typeof value === 'object' && value !== null
+    && 'persianName' in value && typeof value.persianName === 'string'
+    && 'multiplier' in value && typeof value.multiplier === 'number' && Number.isFinite(value.multiplier)
+}
+
+function isProjectMaterialResponse(value: unknown): value is ProjectMaterialResponse {
   return typeof value === 'object' && value !== null
     && 'id' in value && typeof value.id === 'string' && value.id !== ''
+    && 'projectId' in value && typeof value.projectId === 'string'
     && 'persianName' in value && typeof value.persianName === 'string'
     && 'amount' in value && typeof value.amount === 'number' && Number.isFinite(value.amount)
     && 'type' in value && typeof value.type === 'number' && Number.isInteger(value.type)
+    && (!('units' in value) || value.units === null || (Array.isArray(value.units) && value.units.every(isMaterialUnit)))
 }
 
 export async function getProjectMaterials(signal: AbortSignal): Promise<ProjectMaterial[]> {
@@ -59,8 +71,8 @@ export async function getProjectMaterials(signal: AbortSignal): Promise<ProjectM
   if (!response.ok) throw new Error('Failed to load project materials')
 
   const materials: unknown = await response.json()
-  if (!Array.isArray(materials) || !materials.every(isProjectMaterial)) {
+  if (!Array.isArray(materials) || !materials.every(isProjectMaterialResponse)) {
     throw new Error('Invalid project materials response')
   }
-  return materials
+  return materials.map(material => ({ ...material, units: material.units ?? [] }))
 }
