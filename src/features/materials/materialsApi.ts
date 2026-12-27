@@ -17,6 +17,25 @@ export interface CreateProjectMaterialRequest extends CreateMaterialRequest {
   amount: number
 }
 
+export interface AddMaterialEnterRequest {
+  date: string
+  images: string[]
+  description: string
+  amount: number
+  dayId: string
+  projectMaterialId: string
+}
+
+export async function addMaterialEnter(entry: AddMaterialEnterRequest): Promise<void> {
+  const response = await reportFetch('/api/Material/AddMaterialEnter', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...entry, projectId }),
+  })
+
+  if (!response.ok) throw new Error('Material addition failed')
+}
+
 export async function createMaterial(material: CreateMaterialRequest): Promise<void> {
   const response = await reportFetch('/api/Material/CreateMaterial', {
     method: 'POST',

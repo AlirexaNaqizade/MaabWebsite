@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { uploadImage } from '@/shared/api/uploadImage'
 import { getInventory, readMovements, readPhoto, recordMovement } from '../materialInventory'
 import type { MovementMode } from '../materialInventory'
-import type { ProjectMaterial } from '../materialsApi'
+import type { AddMaterialEnterRequest, ProjectMaterial } from '../materialsApi'
 import './materials-inventory.css'
+
+interface MaterialsInventoryProps {
+  materials: ProjectMaterial[]
+  reportDay: Pick<AddMaterialEnterRequest, 'dayId' | 'date'> | undefined
+  onAddMaterial: (entry: AddMaterialEnterRequest) => Promise<void>
+}
 
 const movementCopy = {
   add: { title: 'افزودن به موجودی مصالح', submit: 'ثبت افزودن', success: 'موجودی مصالح افزایش یافت.' },
@@ -13,7 +20,7 @@ const movementCopy = {
 
 const numberFormat = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 3 })
 
-export function MaterialsInventory({ materials }: { materials: ProjectMaterial[] }) {
+export function MaterialsInventory({ materials, reportDay, onAddMaterial }: MaterialsInventoryProps) {
   const [movements, setMovements] = useState(readMovements)
   const [mode, setMode] = useState<MovementMode | null>(null)
   const [selected, setSelected] = useState(0)
@@ -26,6 +33,7 @@ export function MaterialsInventory({ materials }: { materials: ProjectMaterial[]
   const amountRef = useRef<HTMLInputElement>(null)
   const descriptionRef = useRef<HTMLTextAreaElement>(null)
   const photoRef = useRef<HTMLInputElement>(null)
+  const uploadedPhotoRef = useRef<{ file: File; url: string }>(null)
   const savingRef = useRef(false)
   const adding = mode === 'add'
   const inventory = getInventory(materials, movements)
@@ -58,7 +66,7 @@ export function MaterialsInventory({ materials }: { materials: ProjectMaterial[]
     const material = materials[selected]
     if (savingRef.current || !mode || !amount || !photo || !material) return
 
-    const note = description?.value.trim()
+    const note = description?.value.trim() ?? ''
     if (description && !note) {
       description.setCustomValidity('توضیحات را وارد کنید.')
       description.reportValidity()
@@ -66,22 +74,46 @@ export function MaterialsInventory({ materials }: { materials: ProjectMaterial[]
     }
 
     const quantity = Math.round(amount.valueAsNumber * 1000)
-    const delta = adding ? quantity : -quantity
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+      setError('مقدار واردشده را بررسی کنید.')
+      return
+    }
+
     savingRef.current = true
     setSaving(true)
     setError('')
     try {
-      const image = await readPhoto(photo)
-      const result = recordMovement(material, { delta, mode, reason: note, image })
-      setMovements(result.movements)
-      if (!result.saved) {
-        setError('مقدار واردشده را بررسی کنید.')
-        return
+      if (adding) {
+        if (!reportDay) {
+          setError('ابتدا اطلاعات پایه گزارش روزانه را ذخیره کنید.')
+          return
+        }
+
+        const uploaded = uploadedPhotoRef.current
+        const url = uploaded?.file === photo ? uploaded.url : await uploadImage(photo)
+        uploadedPhotoRef.current = { file: photo, url }
+        await onAddMaterial({
+          ...reportDay,
+          projectMaterialId: material.id,
+          amount: quantity / 1000,
+          description: note,
+          images: [url],
+        })
+      } else {
+        const image = await readPhoto(photo)
+        const result = recordMovement(material, { delta: -quantity, mode, reason: note, image })
+        setMovements(result.movements)
+        if (!result.saved) {
+          setError('مقدار واردشده را بررسی کنید.')
+          return
+        }
       }
       dialogRef.current?.close()
       setStatus(movementCopy[mode].success)
     } catch {
-      setError('ثبت انجام نشد. فضای ذخیره‌سازی مرورگر را بررسی کنید یا تصویر کوچک‌تری انتخاب کنید.')
+      setError(adding
+        ? 'افزودن مصالح انجام نشد. دوباره تلاش کنید.'
+        : 'ثبت انجام نشد. فضای ذخیره‌سازی مرورگر را بررسی کنید یا تصویر کوچک‌تری انتخاب کنید.')
     } finally {
       savingRef.current = false
       setSaving(false)
@@ -125,7 +157,11 @@ export function MaterialsInventory({ materials }: { materials: ProjectMaterial[]
         className="inventory-dialog"
         aria-labelledby="inventory-form-title"
         onCancel={event => { if (savingRef.current) event.preventDefault() }}
-        onClose={() => { setMode(null); setPreview(undefined) }}
+        onClose={() => {
+          uploadedPhotoRef.current = null
+          setMode(null)
+          setPreview(undefined)
+        }}
       >
         {mode && item && (
           <>

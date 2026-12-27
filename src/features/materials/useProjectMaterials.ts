@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { getProjectMaterials } from './materialsApi'
-import type { ProjectMaterial } from './materialsApi'
+import { addMaterialEnter, getProjectMaterials } from './materialsApi'
+import type { AddMaterialEnterRequest, ProjectMaterial } from './materialsApi'
 
 type ProjectMaterialsState =
   | { status: 'loading' | 'error' }
@@ -28,5 +28,19 @@ export function useProjectMaterials() {
     setAttempt(current => current + 1)
   }
 
-  return { state, retry }
+  async function addMaterial(entry: AddMaterialEnterRequest) {
+    await addMaterialEnter(entry)
+    setState(current => {
+      if (current.status !== 'ready') return current
+
+      return {
+        ...current,
+        materials: current.materials.map(material => material.id === entry.projectMaterialId
+          ? { ...material, amount: material.amount + entry.amount }
+          : material),
+      }
+    })
+  }
+
+  return { state, retry, addMaterial }
 }

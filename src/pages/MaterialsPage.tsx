@@ -8,7 +8,12 @@ const materialsTitle = 'مصالح'
 
 export function MaterialsPage() {
   const { state: reportState } = useLocation()
-  const { state, retry } = useProjectMaterials()
+  const dayId: unknown = reportState?.projectDayId
+  const date: unknown = reportState?.projectDayDate
+  const reportDay = typeof dayId === 'string' && dayId && typeof date === 'string' && date
+    ? { dayId, date }
+    : undefined
+  const { state, retry, addMaterial } = useProjectMaterials()
 
   useEffect(() => {
     const previousTitle = document.title
@@ -35,7 +40,9 @@ export function MaterialsPage() {
           <button type="button" className="activities-stage-link" onClick={retry}>تلاش دوباره</button>
         </div>
       )}
-      {state.status === 'ready' && <MaterialsInventory materials={state.materials} />}
+      {state.status === 'ready' && (
+        <MaterialsInventory materials={state.materials} reportDay={reportDay} onAddMaterial={addMaterial} />
+      )}
       <nav className="activities-stage-navigation" aria-label="مراحل گزارش روزانه">
         <Link className="activities-stage-link" to="/equipment" state={reportState}>
           <span className="activities-stage-chevron" aria-hidden="true" />
