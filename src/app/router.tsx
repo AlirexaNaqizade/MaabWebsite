@@ -20,6 +20,7 @@ import { ProjectIntroductionPage } from '@/pages/ProjectIntroductionPage'
 import { ProjectReviewPage } from '@/pages/ProjectReviewPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { WorkersPage } from '@/pages/WorkersPage'
+import { DesignPage } from '../../design/hello-design/DesignPage'
 
 export function AppRouter() {
   const session = useSyncExternalStore(subscribeToOfficerSession, getOfficerSession)
@@ -29,6 +30,7 @@ export function AppRouter() {
 
   return (
     <Routes>
+      <Route path="/design" element={<DesignPage />} />
       <Route
         path="/login"
         element={session
