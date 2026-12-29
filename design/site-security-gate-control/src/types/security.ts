@@ -8,7 +8,7 @@ export type ShiftType = 'morning' | 'night';
 
 export type HandoverStatus = 'normal' | 'issue';
 
-export type PersonnelCategory = 'contractor' | 'supervisor' | 'guest' | 'visitor';
+export type PersonnelCategory = 'contractor' | 'contractor_representative' | 'supervisor' | 'guest' | 'visitor';
 
 export type PersonnelFilter = 'all' | PersonnelCategory;
 
@@ -116,6 +116,7 @@ export interface SecurityGateState {
   activeStep: StepNumber;
   projectId: string;
   shiftInfo: ShiftInfoState;
+  personnelSampleVersion: number;
   personnel: PersonnelEntry[];
   vehicles: VehicleEntry[];
   equipment: EquipmentEntry[];

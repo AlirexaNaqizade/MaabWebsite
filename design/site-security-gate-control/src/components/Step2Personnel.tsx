@@ -6,6 +6,7 @@ import {
   IdCard,
   LogIn,
   LogOut,
+  Minus,
   Pencil,
   Plus,
   Search,
@@ -24,6 +25,7 @@ import type {
 } from '../types/security';
 import { formatDigits, getCurrentTimeHHMM, toLatinDigits } from '../utils/format';
 import { UploadBox } from './UploadBox';
+import { createGroupPersonnelEntries } from '../utils/personnel';
 
 interface Step2PersonnelProps {
   lang: Language;
@@ -31,8 +33,10 @@ interface Step2PersonnelProps {
   onChange: (next: PersonnelEntry[]) => void;
 }
 
-const CATEGORIES: PersonnelCategory[] = ['contractor', 'supervisor', 'guest', 'visitor'];
-const FILTERS: PersonnelFilter[] = ['all', 'contractor', 'supervisor', 'guest', 'visitor'];
+const CATEGORIES: PersonnelCategory[] = ['contractor', 'contractor_representative', 'supervisor', 'guest', 'visitor'];
+const FILTERS: PersonnelFilter[] = ['all', ...CATEGORIES];
+const MIN_GROUP_COUNT = 2;
+const MAX_GROUP_COUNT = 100;
 
 interface PersonFormState {
   fullName: string;
@@ -64,6 +68,10 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<PersonFormState>(createEmptyForm);
+  const [entryMode, setEntryMode] = useState<'single' | 'group'>('single');
+  const [groupCount, setGroupCount] = useState(MIN_GROUP_COUNT);
+  const [groupNames, setGroupNames] = useState<string[]>([]);
+  const isGroupEntry = !editingId && entryMode === 'group';
   const [formError, setFormError] = useState<string | null>(null);
   const [isTimeFocused, setIsTimeFocused] = useState(false);
 
@@ -87,6 +95,7 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
     const counts: Record<PersonnelFilter, number> = {
       all: personnel.length,
       contractor: 0,
+      contractor_representative: 0,
       supervisor: 0,
       guest: 0,
       visitor: 0,
@@ -124,6 +133,9 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
   const openAddModal = () => {
     setEditingId(null);
     setForm(createEmptyForm());
+    setEntryMode('single');
+    setGroupCount(MIN_GROUP_COUNT);
+    setGroupNames([]);
     setFormError(null);
     setIsModalOpen(true);
   };
@@ -131,6 +143,7 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
   const openEditModal = (entry: PersonnelEntry) => {
     const d = getDisplayText(entry);
     setEditingId(entry.id);
+    setEntryMode('single');
     setForm({
       fullName: d.fullName,
       category: entry.category,
@@ -155,14 +168,38 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
 
   const handleSavePerson = (e: React.FormEvent) => {
     e.preventDefault();
+    const normalizedEntryTime =
+      toLatinDigits(form.entryTime).trim() || getCurrentTimeHHMM();
+
+    if (isGroupEntry) {
+      const names = Array.from({ length: groupCount }, (_, index) => groupNames[index] ?? '');
+      const batchId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const newEntries = createGroupPersonnelEntries(
+        names,
+        {
+          category: form.category,
+          companyOrRole: form.companyOrRole.trim(),
+          hostOrPurpose: form.hostOrPurpose.trim(),
+          entryTime: normalizedEntryTime,
+        },
+        batchId,
+      );
+      if (!newEntries) {
+        setFormError(t.groupRequiredNamesError);
+        return;
+      }
+      onChange([...newEntries, ...personnel]);
+      setActiveFilter(form.category);
+      setSearchQuery('');
+      closeModal();
+      return;
+    }
+
     const trimmedName = form.fullName.trim();
     if (!trimmedName) {
       setFormError(t.requiredNameError);
       return;
     }
-
-    const normalizedEntryTime =
-      toLatinDigits(form.entryTime).trim() || getCurrentTimeHHMM();
 
     if (editingId) {
       const updated = personnel.map((item) =>
@@ -261,7 +298,7 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
         <div
           role="tablist"
           aria-label={t.categoryLabel}
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
+          className="flex flex-wrap items-center gap-2 pb-0.5"
         >
           {FILTERS.map((filter) => {
             const active = activeFilter === filter;
@@ -479,38 +516,111 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
 
             {/* Scrollable Form Body */}
             <form onSubmit={handleSavePerson} className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-              {/* Full Name * */}
-              <div>
-                <label
-                  htmlFor="person-fullname"
-                  className="block text-sm font-semibold text-slate-800 mb-1.5"
-                >
-                  {t.fullNameLabel}
-                </label>
-                <div
-                  className={`flex items-center justify-between gap-2 rounded-xl bg-white border px-3.5 min-h-[48px] transition-colors ${
-                    formError
-                      ? 'border-rose-500 ring-2 ring-rose-500/15'
-                      : 'border-[#CBD5E1] focus-within:border-[#00895A] focus-within:ring-2 focus-within:ring-[#00895A]/15'
-                  }`}
-                >
-                  <User className="w-4 h-4 text-slate-400 shrink-0" />
-                  <input
-                    id="person-fullname"
-                    type="text"
-                    value={form.fullName}
-                    onChange={(e) => {
-                      setForm({ ...form, fullName: e.target.value });
-                      if (formError) setFormError(null);
-                    }}
-                    placeholder={t.fullNamePlaceholder}
-                    className="w-full min-w-0 bg-transparent text-base text-slate-900 placeholder:text-slate-400 outline-none"
-                  />
+              {!editingId && (
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-semibold text-slate-800">{t.entryModeLabel}</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(['single', 'group'] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-pressed={entryMode === mode}
+                        onClick={() => {
+                          setEntryMode(mode);
+                          setFormError(null);
+                        }}
+                        className={`min-h-[48px] rounded-xl border px-3 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors ${entryMode === mode ? 'bg-[#E6F4EF] border-[#00895A] text-[#00895A]' : 'bg-white border-[#CBD5E1] text-slate-700'}`}
+                      >
+                        {mode === 'single' ? <User className="w-4 h-4" /> : <Users className="w-4 h-4" />}
+                        {mode === 'single' ? t.singleEntryMode : t.groupEntryMode}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {isGroupEntry ? (
+                <section className="space-y-3">
+                  <div className="rounded-xl border border-[#E8EDF2] bg-[#F4F6F8] p-3 flex flex-wrap items-center justify-between gap-2">
+                    <span id="personnel-count-label" className="text-sm font-semibold text-slate-800">
+                      {t.personnelCountLabel}
+                    </span>
+                    <div className="flex items-center gap-2" role="group" aria-labelledby="personnel-count-label">
+                      <button type="button" aria-label={t.decreasePersonnelCount} disabled={groupCount <= MIN_GROUP_COUNT}
+                        onClick={() => { setGroupCount((count) => Math.max(MIN_GROUP_COUNT, count - 1)); setFormError(null); }}
+                        className="w-11 h-11 flex items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-slate-700 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                        <Minus className="w-5 h-5" />
+                      </button>
+                      <output aria-live="polite" className="min-w-[36px] text-center text-lg font-bold tabular-nums text-slate-900">
+                        {formatDigits(groupCount, lang)}
+                      </output>
+                      <button type="button" aria-label={t.increasePersonnelCount} disabled={groupCount >= MAX_GROUP_COUNT}
+                        onClick={() => { setGroupCount((count) => Math.min(MAX_GROUP_COUNT, count + 1)); setFormError(null); }}
+                        className="w-11 h-11 flex items-center justify-center rounded-xl border border-[#00895A]/30 bg-[#E6F4EF] text-[#00895A] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                        <Plus className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                  {Array.from({ length: groupCount }, (_, index) => (
+                    <div key={index}>
+                      <label htmlFor={`group-person-${index}`} className="block text-sm font-semibold text-slate-800 mb-1.5">
+                        {t.groupNameLabel.replace('{number}', formatDigits(index + 1, lang))}
+                      </label>
+                      <div className="flex items-center gap-2 rounded-xl bg-white border border-[#CBD5E1] px-3.5 min-h-[48px] focus-within:border-[#00895A] focus-within:ring-2 focus-within:ring-[#00895A]/15">
+                        <User className="w-4 h-4 text-slate-400 shrink-0" />
+                        <input
+                          id={`group-person-${index}`}
+                          type="text"
+                          required
+                          aria-invalid={Boolean(formError && !(groupNames[index] ?? '').trim())}
+                          value={groupNames[index] ?? ''}
+                          onChange={(e) => {
+                            const name = e.target.value;
+                            setGroupNames((prev) => Array.from({ length: Math.max(prev.length, index + 1) }, (_, i) => i === index ? name : prev[i] ?? ''));
+                            setFormError(null);
+                          }}
+                          placeholder={t.fullNamePlaceholder}
+                          className="w-full min-w-0 bg-transparent text-base text-slate-900 placeholder:text-slate-400 outline-none"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                  {formError && <p role="alert" className="text-xs font-medium text-rose-600">{formError}</p>}
+                  <p className="text-xs leading-relaxed text-slate-500">{t.groupSharedDetails}</p>
+                </section>
+              ) : (
+                <div>
+                  <label
+                    htmlFor="person-fullname"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    {t.fullNameLabel}
+                  </label>
+                  <div
+                    className={`flex items-center justify-between gap-2 rounded-xl bg-white border px-3.5 min-h-[48px] transition-colors ${
+                      formError
+                        ? 'border-rose-500 ring-2 ring-rose-500/15'
+                        : 'border-[#CBD5E1] focus-within:border-[#00895A] focus-within:ring-2 focus-within:ring-[#00895A]/15'
+                    }`}
+                  >
+                    <User className="w-4 h-4 text-slate-400 shrink-0" />
+                    <input
+                      id="person-fullname"
+                      type="text"
+                      value={form.fullName}
+                      onChange={(e) => {
+                        setForm({ ...form, fullName: e.target.value });
+                        if (formError) setFormError(null);
+                      }}
+                      placeholder={t.fullNamePlaceholder}
+                      className="w-full min-w-0 bg-transparent text-base text-slate-900 placeholder:text-slate-400 outline-none"
+                    />
+                  </div>
+                  {formError && (
+                    <p className="text-xs font-medium text-rose-600 mt-1.5">{formError}</p>
+                  )}
                 </div>
-                {formError && (
-                  <p className="text-xs font-medium text-rose-600 mt-1.5">{formError}</p>
-                )}
-              </div>
+              )}
 
               {/* Category Selector */}
               <div>
@@ -524,6 +634,7 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
                       <button
                         key={cat}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() => setForm({ ...form, category: cat })}
                         className={`min-h-[48px] rounded-xl border px-3 text-sm font-semibold flex items-center justify-center transition-all cursor-pointer ${
                           selected
@@ -538,26 +649,28 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
                 </div>
               </div>
 
-              {/* National ID / Pass Number */}
-              <div>
-                <label
-                  htmlFor="person-id"
-                  className="block text-sm font-semibold text-slate-800 mb-1.5"
-                >
-                  {t.nationalIdLabel}
-                </label>
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-white border border-[#CBD5E1] focus-within:border-[#00895A] focus-within:ring-2 focus-within:ring-[#00895A]/15 px-3.5 min-h-[48px] transition-colors">
-                  <IdCard className="w-4 h-4 text-slate-400 shrink-0" />
-                  <input
-                    id="person-id"
-                    type="text"
-                    value={form.nationalIdOrPass}
-                    onChange={(e) => setForm({ ...form, nationalIdOrPass: e.target.value })}
-                    placeholder={t.nationalIdPlaceholder}
-                    className="w-full min-w-0 bg-transparent text-base text-slate-900 placeholder:text-slate-400 outline-none tabular-nums"
-                  />
+              {/* National ID / Pass Number (individual entry only) */}
+              {!isGroupEntry && (
+                <div>
+                  <label
+                    htmlFor="person-id"
+                    className="block text-sm font-semibold text-slate-800 mb-1.5"
+                  >
+                    {t.nationalIdLabel}
+                  </label>
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-white border border-[#CBD5E1] focus-within:border-[#00895A] focus-within:ring-2 focus-within:ring-[#00895A]/15 px-3.5 min-h-[48px] transition-colors">
+                    <IdCard className="w-4 h-4 text-slate-400 shrink-0" />
+                    <input
+                      id="person-id"
+                      type="text"
+                      value={form.nationalIdOrPass}
+                      onChange={(e) => setForm({ ...form, nationalIdOrPass: e.target.value })}
+                      placeholder={t.nationalIdPlaceholder}
+                      className="w-full min-w-0 bg-transparent text-base text-slate-900 placeholder:text-slate-400 outline-none tabular-nums"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Company or Role */}
               <div>
@@ -651,7 +764,7 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
               </div>
 
               {/* Optional ID / Permit Photo UploadBox */}
-              <UploadBox
+              {!isGroupEntry && <UploadBox
                 lang={lang}
                 title={t.idPhotosTitle}
                 subtitle={t.idPhotosSubtitle}
@@ -659,7 +772,7 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
                 onChange={(nextPhotos) => setForm({ ...form, photos: nextPhotos })}
                 maxSlots={2}
                 embedded
-              />
+              />}
 
               {/* Submit / Cancel Bar */}
               <div className="flex items-center gap-2.5 pt-2 pb-2">
@@ -674,7 +787,7 @@ export function Step2Personnel({ lang, personnel, onChange }: Step2PersonnelProp
                   type="submit"
                   className="flex-1 h-[52px] min-h-[48px] px-5 rounded-xl bg-[#00895A] hover:bg-[#00764d] active:scale-[0.98] text-white font-semibold text-base shadow-xs cursor-pointer transition-all"
                 >
-                  {editingId ? t.updateEntry : t.saveEntry}
+                  {editingId ? t.updateEntry : isGroupEntry ? t.saveGroupEntry.replace('{count}', formatDigits(groupCount, lang)) : t.saveEntry}
                 </button>
               </div>
             </form>

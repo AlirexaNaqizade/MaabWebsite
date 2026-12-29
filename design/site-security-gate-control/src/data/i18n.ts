@@ -73,6 +73,16 @@ export interface Translations {
   // Add/Edit Personnel Modal
   addPersonModalTitle: string;
   editPersonModalTitle: string;
+  entryModeLabel: string;
+  singleEntryMode: string;
+  groupEntryMode: string;
+  personnelCountLabel: string;
+  increasePersonnelCount: string;
+  decreasePersonnelCount: string;
+  groupNameLabel: string;
+  groupSharedDetails: string;
+  groupRequiredNamesError: string;
+  saveGroupEntry: string;
   fullNameLabel: string;
   fullNamePlaceholder: string;
   categoryLabel: string;
@@ -220,6 +230,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     filterAll: 'همه',
     categories: {
       contractor: 'پیمانکار',
+      contractor_representative: 'نماینده پیمانکار',
       supervisor: 'ناظر',
       guest: 'مهمان',
       visitor: 'بازدیدکننده',
@@ -240,6 +251,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     // Modal
     addPersonModalTitle: 'ثبت ورود فرد جدید',
     editPersonModalTitle: 'ویرایش اطلاعات تردد',
+    entryModeLabel: 'نوع ثبت ورود',
+    singleEntryMode: 'ثبت تکی',
+    groupEntryMode: 'ثبت گروهی',
+    personnelCountLabel: 'تعداد پرسنل',
+    increasePersonnelCount: 'افزایش تعداد پرسنل',
+    decreasePersonnelCount: 'کاهش تعداد پرسنل',
+    groupNameLabel: 'نام و نام خانوادگی نفر {number} *',
+    groupSharedDetails: 'دسته، شرکت، علت ورود و زمان برای همه افراد گروه مشترک است. کد ملی و عکس هر فرد را بعداً جداگانه ویرایش کنید.',
+    groupRequiredNamesError: 'لطفاً نام و نام خانوادگی همه افراد را وارد کنید.',
+    saveGroupEntry: 'ثبت ورود {count} نفر',
     fullNameLabel: 'نام و نام خانوادگی *',
     fullNamePlaceholder: 'مثلاً: مهندس سعید کریمی',
     categoryLabel: 'دسته',
@@ -402,6 +423,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     filterAll: 'All',
     categories: {
       contractor: 'Contractor',
+      contractor_representative: 'Contractor representative',
       supervisor: 'Supervisor',
       guest: 'Guest',
       visitor: 'Visitor',
@@ -422,6 +444,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     // Modal
     addPersonModalTitle: 'Log New Gate Entry',
     editPersonModalTitle: 'Edit Access Record',
+    entryModeLabel: 'Entry mode',
+    singleEntryMode: 'Single entry',
+    groupEntryMode: 'Group entry',
+    personnelCountLabel: 'Personnel count',
+    increasePersonnelCount: 'Increase personnel count',
+    decreasePersonnelCount: 'Decrease personnel count',
+    groupNameLabel: 'Person {number} full name *',
+    groupSharedDetails: 'Category, company, purpose and entry time apply to everyone. Edit each person separately to add an ID or photos.',
+    groupRequiredNamesError: 'Please enter every person’s full name.',
+    saveGroupEntry: 'Log {count} people',
     fullNameLabel: 'Full Name *',
     fullNamePlaceholder: 'e.g., Eng. Saeed Karimi',
     categoryLabel: 'Category',

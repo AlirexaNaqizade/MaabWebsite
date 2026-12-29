@@ -3,12 +3,31 @@ import type {
   EventStatus,
   EventType,
   PhotoSlot,
+  PersonnelEntry,
   ProjectOption,
   SecurityGateState,
   SpecialEventEntry,
 } from '../types/security';
 
 export const STORAGE_KEY = 'civil_security_gate_v1';
+const PERSONNEL_SAMPLE_VERSION = 1;
+
+function createContractorRepresentativeSample(): PersonnelEntry {
+  return {
+    id: 'p-demo-contractor-representative',
+    fullName: 'علی رضایی (نمونه)',
+    fullNameEn: 'Ali Rezaei (Demo)',
+    category: 'contractor_representative',
+    nationalIdOrPass: 'DEMO-005',
+    companyOrRole: 'شرکت نمونه — نماینده پیمانکار',
+    companyOrRoleEn: 'Demo Company — Contractor representative',
+    hostOrPurpose: 'هماهنگی اجرای کار و پیگیری برنامه روزانه',
+    hostOrPurposeEn: 'Coordinate site work and follow up on the daily schedule',
+    entryTime: '09:00',
+    exitTime: null,
+    photos: [null, null],
+  };
+}
 
 export const PROJECTS: ProjectOption[] = [
   {
@@ -46,6 +65,7 @@ export function createInitialState(): SecurityGateState {
       handoverNotesEdited: false,
       photos: [null, null],
     },
+    personnelSampleVersion: PERSONNEL_SAMPLE_VERSION,
     personnel: [
       {
         id: 'p-1',
@@ -61,6 +81,7 @@ export function createInitialState(): SecurityGateState {
         exitTime: null,
         photos: [null, null],
       },
+      createContractorRepresentativeSample(),
       {
         id: 'p-2',
         fullName: 'مهندس مریم شریفی',
@@ -354,6 +375,14 @@ export function loadSavedState(): SecurityGateState {
         ? (parsed.handoverFinal as Partial<SecurityGateState['handoverFinal']>)
         : {};
 
+    const personnel = Array.isArray(parsed.personnel)
+      ? (parsed.personnel as PersonnelEntry[])
+      : fallback.personnel;
+    const representativeSample = createContractorRepresentativeSample();
+    const needsRepresentativeSample =
+      parsed.personnelSampleVersion !== PERSONNEL_SAMPLE_VERSION &&
+      !personnel.some((entry) => entry?.id === representativeSample.id);
+
     return {
       lang: parsed.lang === 'en' ? 'en' : 'fa',
       activeStep:
@@ -370,9 +399,9 @@ export function loadSavedState(): SecurityGateState {
         shiftType: parsedShift.shiftType === 'night' ? 'night' : 'morning',
         photos: sanitizePhotoSlots(parsedShift.photos),
       },
-      personnel: Array.isArray(parsed.personnel)
-        ? (parsed.personnel as SecurityGateState['personnel'])
-        : fallback.personnel,
+      // Seed the added demo record once for existing previews without replacing user records.
+      personnelSampleVersion: PERSONNEL_SAMPLE_VERSION,
+      personnel: needsRepresentativeSample ? [...personnel, representativeSample] : personnel,
       vehicles: sanitizeVehicles(
         parsed.vehicles,
         fallback.vehicles,
