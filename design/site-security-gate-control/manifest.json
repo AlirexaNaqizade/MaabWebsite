@@ -1,0 +1,12 @@
+{
+  "id": "/design/site-security-gate-control/",
+  "name": "حراست کارگاه | Civil Site Security",
+  "short_name": "حراست کارگاه",
+  "description": "Mobile-first civil construction site security and gate access control application.",
+  "start_url": "/design/site-security-gate-control/",
+  "scope": "/design/site-security-gate-control/",
+  "display": "standalone",
+  "background_color": "#F4F6F8",
+  "theme_color": "#00895A",
+  "orientation": "portrait"
+}
