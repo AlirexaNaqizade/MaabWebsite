@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
 import {
-  Banknote,
   ChevronDown,
   Clock,
   FileText,
@@ -8,7 +7,6 @@ import {
   Plus,
   ShieldAlert,
   Siren,
-  Wrench,
   X,
 } from 'lucide-react';
 import { TRANSLATIONS } from '../data/i18n';
@@ -33,9 +31,7 @@ const EVENT_TYPE_OPTIONS: {
   Icon: typeof ShieldAlert;
 }[] = [
   { id: 'accident', Icon: ShieldAlert },
-  { id: 'technical', Icon: Wrench },
   { id: 'theft', Icon: Siren },
-  { id: 'financial', Icon: Banknote },
 ];
 
 const EVENT_STATUS_OPTIONS: EventStatus[] = [
@@ -232,7 +228,7 @@ export function Step5SpecialEvents({
           </div>
         )}
 
-        {/* 2x2 Selectable Event Type Grid */}
+        {/* Selectable Event Type Grid */}
         <div role="radiogroup" aria-label={t.eventTypeCardTitle} className="grid grid-cols-2 gap-2.5">
           {EVENT_TYPE_OPTIONS.map(({ id, Icon }) => {
             const isSelected = activeEvent.type === id;
