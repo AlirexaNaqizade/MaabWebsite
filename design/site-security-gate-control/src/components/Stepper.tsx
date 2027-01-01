@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { Check } from 'lucide-react';
 import { TRANSLATIONS } from '../data/i18n';
 import type { Language, StepNumber } from '../types/security';
 import { formatDigits } from '../utils/format';
@@ -68,12 +67,12 @@ export function Stepper({ lang, activeStep, onSelectStep }: StepperProps) {
               <div className="w-full flex items-center">
                 <span
                   aria-hidden="true"
-                  className={`flex-1 border-t-2 border-dashed transition-colors ${
+                  className={`flex-1 border-t-2 transition-colors ${
                     isFirst
                       ? 'border-transparent'
                       : leadingDone
-                        ? 'border-[#00895A]'
-                        : 'border-[#CBD5E1]'
+                        ? 'border-solid border-[#00895A]'
+                        : 'border-dashed border-[#CBD5E1]'
                   }`}
                 />
 
@@ -86,21 +85,17 @@ export function Stepper({ lang, activeStep, onSelectStep }: StepperProps) {
                         : 'bg-[#E2E8F0] text-slate-600'
                   }`}
                 >
-                  {isCompleted ? (
-                    <Check className="w-3.5 h-3.5 stroke-[2.75]" />
-                  ) : (
-                    formatDigits(step, lang)
-                  )}
+                  {formatDigits(step, lang)}
                 </span>
 
                 <span
                   aria-hidden="true"
-                  className={`flex-1 border-t-2 border-dashed transition-colors ${
+                  className={`flex-1 border-t-2 transition-colors ${
                     isLast
                       ? 'border-transparent'
                       : trailingDone
-                        ? 'border-[#00895A]'
-                        : 'border-[#CBD5E1]'
+                        ? 'border-solid border-[#00895A]'
+                        : 'border-dashed border-[#CBD5E1]'
                   }`}
                 />
               </div>
